@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import AuthLayout from '@/layouts/auth/AuthSimpleLayout.vue';
-
-const { title = '', description = '' } = defineProps<{
-    title?: string;
-    description?: string;
-}>();
+// Simple layout for authentication pages (login, register, etc.)
 </script>
 
 <template>
-    <AuthLayout :title="title" :description="description">
-        <slot />
-    </AuthLayout>
+    <div class="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
+        <div class="w-full max-w-md">
+            <slot />
+        </div>
+    </div>
 </template>

@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-13T00:00:00.000Z",
+  "title": "Design System: Veriply",
+  "extensions": {
+    "colorMeta": {
+      "pure-white": {
+        "role": "primary",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(95% 0 0)",
+          "oklch(90% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(20% 0 0)",
+          "oklch(10% 0 0)"
+        ]
+      },
+      "pure-black": {
+        "role": "primary",
+        "displayName": "Pure Black",
+        "canonical": "oklch(15% 0 0)",
+        "tonalRamp": [
+          "oklch(95% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(30% 0 0)",
+          "oklch(20% 0 0)",
+          "oklch(15% 0 0)",
+          "oklch(7% 0 0)"
+        ]
+      },
+      "near-black": {
+        "role": "neutral",
+        "displayName": "Near-Black",
+        "canonical": "oklch(7% 0 0)",
+        "tonalRamp": [
+          "oklch(95% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(30% 0 0)",
+          "oklch(15% 0 0)",
+          "oklch(7% 0 0)",
+          "oklch(3% 0 0)"
+        ]
+      },
+      "near-white": {
+        "role": "neutral",
+        "displayName": "Near-White",
+        "canonical": "oklch(98% 0 0)",
+        "tonalRamp": [
+          "oklch(98% 0 0)",
+          "oklch(90% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(20% 0 0)",
+          "oklch(10% 0 0)"
+        ]
+      },
+      "muted-bg": {
+        "role": "neutral",
+        "displayName": "Muted Background",
+        "canonical": "oklch(96% 0 0)",
+        "tonalRamp": [
+          "oklch(96% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(45% 0 0)",
+          "oklch(30% 0 0)",
+          "oklch(18% 0 0)",
+          "oklch(10% 0 0)"
+        ]
+      },
+      "muted-text": {
+        "role": "neutral",
+        "displayName": "Muted Text",
+        "canonical": "oklch(55% 0 0)",
+        "tonalRamp": [
+          "oklch(95% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(18% 0 0)",
+          "oklch(10% 0 0)"
+        ]
+      },
+      "border-gray": {
+        "role": "neutral",
+        "displayName": "Border Gray",
+        "canonical": "oklch(92% 0 0)",
+        "tonalRamp": [
+          "oklch(96% 0 0)",
+          "oklch(92% 0 0)",
+          "oklch(82% 0 0)",
+          "oklch(68% 0 0)",
+          "oklch(52% 0 0)",
+          "oklch(36% 0 0)",
+          "oklch(22% 0 0)",
+          "oklch(12% 0 0)"
+        ]
+      },
+      "input-gray": {
+        "role": "neutral",
+        "displayName": "Input Gray",
+        "canonical": "oklch(90% 0 0)",
+        "tonalRamp": [
+          "oklch(96% 0 0)",
+          "oklch(90% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(65% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(22% 0 0)",
+          "oklch(12% 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "tertiary",
+        "displayName": "Destructive",
+        "canonical": "oklch(62% 0.17 20)",
+        "tonalRamp": [
+          "oklch(95% 0.04 20)",
+          "oklch(85% 0.08 20)",
+          "oklch(72% 0.13 20)",
+          "oklch(62% 0.17 20)",
+          "oklch(50% 0.16 20)",
+          "oklch(38% 0.12 20)",
+          "oklch(25% 0.08 20)",
+          "oklch(15% 0.04 20)"
+        ]
+      },
+      "chart-coral": {
+        "role": "secondary",
+        "displayName": "Chart Coral",
+        "canonical": "oklch(68% 0.18 25)",
+        "tonalRamp": [
+          "oklch(95% 0.04 25)",
+          "oklch(85% 0.09 25)",
+          "oklch(75% 0.14 25)",
+          "oklch(68% 0.18 25)",
+          "oklch(58% 0.16 25)",
+          "oklch(45% 0.12 25)",
+          "oklch(32% 0.08 25)",
+          "oklch(20% 0.04 25)"
+        ]
+      },
+      "chart-teal": {
+        "role": "secondary",
+        "displayName": "Chart Teal",
+        "canonical": "oklch(58% 0.12 180)",
+        "tonalRamp": [
+          "oklch(95% 0.03 180)",
+          "oklch(85% 0.06 180)",
+          "oklch(72% 0.10 180)",
+          "oklch(58% 0.12 180)",
+          "oklch(48% 0.11 180)",
+          "oklch(36% 0.08 180)",
+          "oklch(25% 0.05 180)",
+          "oklch(15% 0.03 180)"
+        ]
+      },
+      "chart-navy": {
+        "role": "secondary",
+        "displayName": "Chart Navy",
+        "canonical": "oklch(32% 0.06 230)",
+        "tonalRamp": [
+          "oklch(92% 0.02 230)",
+          "oklch(82% 0.03 230)",
+          "oklch(68% 0.05 230)",
+          "oklch(52% 0.06 230)",
+          "oklch(42% 0.06 230)",
+          "oklch(32% 0.06 230)",
+          "oklch(22% 0.04 230)",
+          "oklch(12% 0.02 230)"
+        ]
+      },
+      "chart-gold": {
+        "role": "secondary",
+        "displayName": "Chart Gold",
+        "canonical": "oklch(75% 0.14 70)",
+        "tonalRamp": [
+          "oklch(95% 0.03 70)",
+          "oklch(88% 0.07 70)",
+          "oklch(78% 0.11 70)",
+          "oklch(75% 0.14 70)",
+          "oklch(65% 0.12 70)",
+          "oklch(52% 0.09 70)",
+          "oklch(38% 0.06 70)",
+          "oklch(25% 0.03 70)"
+        ]
+      },
+      "chart-terracotta": {
+        "role": "secondary",
+        "displayName": "Chart Terracotta",
+        "canonical": "oklch(66% 0.16 35)",
+        "tonalRamp": [
+          "oklch(95% 0.04 35)",
+          "oklch(85% 0.08 35)",
+          "oklch(74% 0.13 35)",
+          "oklch(66% 0.16 35)",
+          "oklch(55% 0.14 35)",
+          "oklch(42% 0.11 35)",
+          "oklch(30% 0.07 35)",
+          "oklch(18% 0.04 35)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text for forms, tables, descriptions. Maximum line length 65-75ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, button text, UI chrome, metadata."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section headers, card titles, primary navigation labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-xs",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.04)",
+        "purpose": "Subtle depth for inputs on focus, gentle glow without visual weight."
+      },
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.05)",
+        "purpose": "Card elevation, barely perceptible lift that separates content from background."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-standard",
+        "value": "all 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default easing for button hover, focus states, and general interactions."
+      },
+      {
+        "name": "transition-colors",
+        "value": "color, box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Color and shadow transitions for inputs and form elements."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default button for primary actions (submit, confirm, save).",
+      "html": "<button class=\"ds-btn-primary\">Save Changes</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border-radius: 6px; font-size: 14px; font-weight: 500; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); background: #171717; color: #fafafa; padding: 8px 16px; height: 36px; border: none; cursor: pointer; outline: none; } .ds-btn-primary:hover { background: rgba(23, 23, 23, 0.9); } .ds-btn-primary:focus-visible { box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.5); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions or less prominent calls to action.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border-radius: 6px; font-size: 14px; font-weight: 500; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); background: #ffffff; color: #171717; padding: 8px 16px; height: 36px; border: 1px solid #ededed; cursor: pointer; outline: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); } .ds-btn-outline:hover { background: #f5f5f5; } .ds-btn-outline:focus-visible { box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.5); border-color: #171717; } .ds-btn-outline:disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Delete, remove, or other destructive actions.",
+      "html": "<button class=\"ds-btn-destructive\">Delete</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border-radius: 6px; font-size: 14px; font-weight: 500; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); background: #e74c3c; color: #ffffff; padding: 8px 16px; height: 36px; border: none; cursor: pointer; outline: none; } .ds-btn-destructive:hover { background: rgba(231, 76, 60, 0.9); } .ds-btn-destructive:focus-visible { box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3); } .ds-btn-destructive:disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Standard form input for text entry.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Enter text...\">",
+      "css": ".ds-input { width: 100%; min-width: 0; border-radius: 6px; font-size: 16px; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; transition: color, box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1); background: transparent; color: #171717; padding: 8px 12px; height: 36px; border: 1px solid #e5e5e5; outline: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); } .ds-input::placeholder { color: #737373; } .ds-input:focus { border-color: #171717; box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.5); } .ds-input:disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; } .ds-input[aria-invalid=\"true\"] { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Container for grouped content, data sections.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Card Title</h3><p class=\"ds-card-text\">Card content goes here.</p></div>",
+      "css": ".ds-card { background: #ffffff; color: #171717; display: flex; flex-direction: column; gap: 24px; border-radius: 12px; border: 1px solid #ededed; padding: 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); } .ds-card-title { font-size: 18px; font-weight: 600; line-height: 1.3; margin: 0; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; } .ds-card-text { font-size: 16px; font-weight: 400; line-height: 1.5; margin: 0; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Veriply",
+    "overview": "Veriply's design system is built on professional restraint and friendly precision. The interface uses a pure achromatic palette—true grays with zero tint—to emphasize data objectivity and regulatory accuracy. Color appears only where it serves a functional purpose: red for destructive actions, a warm data-viz palette for charts. This is not minimalism for aesthetics; it's clarity in service of compliance work that demands trustworthiness. The system explicitly rejects generic SaaS templates (gradient-heavy startup aesthetics, cookie-cutter dashboards), corporate stodginess (dated gray enterprise software), overly playful interfaces (gamification, unprofessional cuteness), and dense clutter (competing widgets, information overload). Instead, it takes inspiration from Notion's friendly-yet-organized approach: clear information hierarchy, approachable while professional. Generous rounded corners (8px base, 12px for cards) soften the clinical precision without undermining seriousness. Every interactive element has comprehensive focus states—3px rings, aria-invalid styling, keyboard navigation—because accessibility is non-negotiable for WCAG 2.1 AA compliance and quality controllers working through large datasets.",
+    "keyCharacteristics": [
+      "Pure achromatic neutrals (no tinted grays) for objective data presentation",
+      "Restrained color strategy: monochrome + red errors + chart palette",
+      "Generous corner radii (8–12px) balance approachability with professionalism",
+      "Comprehensive focus management and accessibility states",
+      "Dark mode as a first-class citizen, not an afterthought"
+    ],
+    "rules": [
+      {
+        "name": "The Achromatic Foundation Rule",
+        "body": "All neutrals are pure grays (0% saturation in HSL). No warm-tinted or cool-tinted grays. This mathematical purity reinforces data objectivity and regulatory trustworthiness.",
+        "section": "colors"
+      },
+      {
+        "name": "The Functional Color Rule",
+        "body": "Color appears only for functional purposes: red for errors/destructive actions, the chart palette for data visualization. No decorative gradients, no branded accents outside these roles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Data Rule",
+        "body": "Body text (16px) is never smaller than 16px; label text (14px) is the floor. Compliance documents require verification by eye—squinting at 12px text undermines trust and accuracy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Restraint Rule",
+        "body": "Never use weight 700 or higher. The system's hierarchy comes from size, spacing, and color, not heavy type. Overly bold headings feel aggressive, not authoritative.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift-on-Interaction Rule",
+        "body": "Shadows appear primarily in response to user action (focus rings, hover states, dropdown menus). Resting surfaces are nearly flat; interaction brings depth.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use pure achromatic grays (0% saturation) for all neutral colors. Tinted grays undermine the system's objective, data-focused character.",
+      "Do apply 3px focus rings to all interactive elements (buttons, inputs, links). Keyboard navigation must be visually obvious for WCAG 2.1 AA compliance.",
+      "Do use the chart palette exclusively for data visualization. These are the only saturated colors beyond destructive red.",
+      "Do keep body text at 16px minimum, labels at 14px minimum. Smaller text fails readability in compliance workflows where users verify data by eye.",
+      "Do use generous rounded corners (8–12px) to balance clinical precision with approachability. Soft corners make forms friendlier without sacrificing professionalism.",
+      "Do ensure muted-text (#737373) meets 4.5:1 contrast on white. Placeholder text is not exempt from accessibility requirements.",
+      "Do apply aria-invalid styling (destructive border + ring) to form errors. Validation feedback must be unambiguous."
+    ],
+    "donts": [
+      "Don't use gradient-heavy aesthetics, glassmorphism, or decorative blurs. These are the 'generic SaaS template' patterns explicitly rejected in the product strategy.",
+      "Don't make the interface gray, dated, or intimidating like legacy enterprise software. The achromatic palette is for precision, not corporate stodginess.",
+      "Don't add playful, gamified, or overly casual elements. This is serious quality control work; cuteness undermines trust.",
+      "Don't create dense, cluttered layouts with competing widgets. Progressive disclosure and whitespace are essential for human-scale data verification.",
+      "Don't use border-left or border-right greater than 1px as colored accent stripes on cards or list items. This is a saturated AI pattern.",
+      "Don't apply tinted neutrals (warm grays, cool grays). The palette's purity is deliberate and functional.",
+      "Don't use font weights above 600. Heavy type feels aggressive; the system's hierarchy comes from size and spacing.",
+      "Don't omit focus rings or reduce them below 3px. Keyboard users must see where they are at all times.",
+      "Don't use color alone to convey validation state. Pair color with icons, text, or aria attributes for accessibility."
+    ]
+  }
+}

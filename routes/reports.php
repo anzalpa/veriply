@@ -1,0 +1,12 @@
+<?php
+
+use App\Http\Controllers\Reports\ReportCategoryController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth'])->group(function () {
+    Route::redirect('reports', '/reports/resin');
+
+    Route::get('reports/resin', [ReportCategoryController::class, 'resin'])->name('reports.resin');
+    Route::get('reports/quality', [ReportCategoryController::class, 'quality'])->name('reports.quality');
+    Route::get('reports/product', [ReportCategoryController::class, 'product'])->name('reports.product');
+});
