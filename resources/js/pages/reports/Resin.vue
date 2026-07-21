@@ -8,11 +8,20 @@ import ReportsSubmenu from '@/components/reports/ReportsSubmenu.vue';
 import ReportStatsCards from '@/components/reports/ReportStatsCards.vue';
 import ResinReportsTable from '@/components/reports/ResinReportsTable.vue';
 import AddResinReportModal from '@/components/reports/AddResinReportModal.vue';
-import { reportNavigationItems } from '@/components/layout/navigation';
+import { useLicenseRoomReports } from '@/composables/useLicenseRoomReports';
 
 defineOptions({
     inheritAttrs: false,
 });
+
+const props = defineProps({
+    company: { type: Object, default: null },
+    companies: { type: Array, default: () => [] },
+    license: { type: Object, default: null },
+    licenses: { type: Array, default: () => [] },
+});
+
+const reportNav = useLicenseRoomReports(props);
 
 const reports = ref([
     {
@@ -72,7 +81,7 @@ const handleSaved = (report) => {
 <template>
     <Head title="Resin Test Report" />
 
-    <ReportsLayout>
+    <ReportsLayout :items="reportNav">
         <div class="space-y-5">
             <ReportPageHeader
                 title="Resin reports"
@@ -83,10 +92,7 @@ const handleSaved = (report) => {
             />
 
             <div class="lg:hidden">
-                <ReportsSubmenu
-                    :items="reportNavigationItems"
-                    orientation="horizontal"
-                />
+                <ReportsSubmenu :items="reportNav" orientation="horizontal" />
             </div>
 
             <ReportStatsCards :reports="reports" />

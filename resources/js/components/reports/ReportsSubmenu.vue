@@ -21,8 +21,11 @@ const page = usePage();
 
 const currentUrl = computed(() => page.url);
 
-const isActive = (href) =>
-    currentUrl.value === href || currentUrl.value.startsWith(href);
+const isActive = (item) =>
+    item.exact
+        ? currentUrl.value === item.href
+        : currentUrl.value === item.href ||
+          currentUrl.value.startsWith(item.href);
 
 const containerClass = computed(() => {
     return props.orientation === 'horizontal'
@@ -30,14 +33,14 @@ const containerClass = computed(() => {
         : 'space-y-0.5';
 });
 
-const linkClass = (href) => {
+const linkClass = (item) => {
     const base =
         'block rounded-lg px-3 py-[7px] text-[13.5px] font-medium transition-colors duration-150';
 
     if (props.orientation === 'horizontal') {
         return [
             base,
-            isActive(href)
+            isActive(item)
                 ? 'bg-primary text-primary-foreground'
                 : 'border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
         ];
@@ -45,7 +48,7 @@ const linkClass = (href) => {
 
     return [
         base,
-        isActive(href)
+        isActive(item)
             ? 'bg-primary/10 font-semibold text-primary'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
     ];
@@ -53,9 +56,10 @@ const linkClass = (href) => {
 </script>
 
 <template>
-    <nav class="space-y-2" :aria-label="title">
+    <nav class="space-y-2" :aria-label="title || 'Submenu'">
         <h2
-            class="px-3 text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground"
+            v-if="title"
+            class="px-3 text-[11.5px] font-semibold tracking-wider text-muted-foreground uppercase"
         >
             {{ title }}
         </h2>
@@ -65,7 +69,7 @@ const linkClass = (href) => {
                 v-for="item in items"
                 :key="item.href"
                 :href="item.href"
-                :class="linkClass(item.href)"
+                :class="linkClass(item)"
             >
                 {{ item.title }}
             </Link>

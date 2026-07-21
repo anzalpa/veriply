@@ -33,7 +33,7 @@ const selectColor = (value: string) => {
             :key="color.value"
             type="button"
             :class="[
-                'relative size-8 rounded-md border-2 transition-all focus:outline-none focus:ring-[3px] focus:ring-ring/50',
+                'relative size-8 rounded-md border-2 transition-all focus:ring-[3px] focus:ring-ring/50 focus:outline-none',
                 modelValue === color.value
                     ? 'border-ring ring-2 ring-ring/20'
                     : 'border-border hover:border-ring',

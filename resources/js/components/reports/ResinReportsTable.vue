@@ -54,14 +54,16 @@ const sortedReports = computed(() => {
 
 <template>
     <section
-        class="animate-in fade-in slide-in-from-bottom-2 fill-mode-both overflow-hidden rounded-[14px] border border-border bg-card shadow-sm duration-500"
+        class="animate-in overflow-hidden rounded-[14px] border border-border bg-card shadow-sm duration-500 fill-mode-both fade-in slide-in-from-bottom-2"
         style="animation-delay: 200ms"
     >
         <div
             class="flex items-center justify-between gap-4 border-b border-border px-5 py-4"
         >
             <div>
-                <h2 class="text-[15px] font-semibold tracking-tight text-foreground">
+                <h2
+                    class="text-[15px] font-semibold tracking-tight text-foreground"
+                >
                     Recent resin reports
                 </h2>
                 <p class="mt-0.5 text-[13px] text-muted-foreground">

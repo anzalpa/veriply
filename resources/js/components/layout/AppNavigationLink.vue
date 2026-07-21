@@ -24,7 +24,7 @@ defineProps({
             'inline-flex items-center border-b-2 px-1 py-4 text-sm font-medium transition-colors duration-150',
             active
                 ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
+                : 'border-transparent text-nav-menu hover:border-border hover:text-foreground',
         ]"
     >
         {{ label }}

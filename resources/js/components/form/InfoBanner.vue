@@ -27,7 +27,8 @@ const variantClasses = computed(() => {
             icon: 'text-yellow-600',
         },
         error: {
-            container: 'bg-destructive/5 border-destructive/20 text-destructive',
+            container:
+                'bg-destructive/5 border-destructive/20 text-destructive',
             icon: 'text-destructive',
         },
     };

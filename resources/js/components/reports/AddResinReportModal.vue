@@ -80,6 +80,7 @@ const selectClasses =
             </DialogHeader>
 
             <form
+                novalidate
                 class="grid grid-cols-1 gap-4 sm:grid-cols-2"
                 @submit.prevent="submit"
             >
@@ -115,7 +116,11 @@ const selectClasses =
 
                 <div class="space-y-1.5">
                     <Label for="test-type">Test type</Label>
-                    <select id="test-type" v-model="form.testType" :class="selectClasses">
+                    <select
+                        id="test-type"
+                        v-model="form.testType"
+                        :class="selectClasses"
+                    >
                         <option v-for="type in testTypes" :key="type">
                             {{ type }}
                         </option>
@@ -124,7 +129,11 @@ const selectClasses =
 
                 <div class="space-y-1.5">
                     <Label for="result">Result</Label>
-                    <select id="result" v-model="form.result" :class="selectClasses">
+                    <select
+                        id="result"
+                        v-model="form.result"
+                        :class="selectClasses"
+                    >
                         <option v-for="result in results" :key="result">
                             {{ result }}
                         </option>
@@ -148,7 +157,7 @@ const selectClasses =
                         v-model="form.observations"
                         rows="3"
                         placeholder="Notes from the lab…"
-                        class="border-input bg-background w-full resize-y rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        class="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     />
                 </div>
 

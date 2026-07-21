@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Reports;
 
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ReportCategoryController
+final class ReportCategoryController
 {
     public function resin(): Response
     {

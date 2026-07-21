@@ -4,17 +4,26 @@ import ReportsLayout from '@/layouts/ReportsLayout.vue';
 import ReportPageHeader from '@/components/reports/ReportPageHeader.vue';
 import ReportPlaceholderState from '@/components/reports/ReportPlaceholderState.vue';
 import ReportsSubmenu from '@/components/reports/ReportsSubmenu.vue';
-import { reportNavigationItems } from '@/components/layout/navigation';
+import { useLicenseRoomReports } from '@/composables/useLicenseRoomReports';
 
 defineOptions({
     inheritAttrs: false,
 });
+
+const props = defineProps({
+    company: { type: Object, default: null },
+    companies: { type: Array, default: () => [] },
+    license: { type: Object, default: null },
+    licenses: { type: Array, default: () => [] },
+});
+
+const reportNav = useLicenseRoomReports(props);
 </script>
 
 <template>
     <Head title="Quality Reports" />
 
-    <ReportsLayout>
+    <ReportsLayout :items="reportNav">
         <div class="space-y-6">
             <ReportPageHeader
                 title="Quality reports"
@@ -23,10 +32,7 @@ defineOptions({
             />
 
             <div class="lg:hidden">
-                <ReportsSubmenu
-                    :items="reportNavigationItems"
-                    orientation="horizontal"
-                />
+                <ReportsSubmenu :items="reportNav" orientation="horizontal" />
             </div>
 
             <ReportPlaceholderState

@@ -1,11 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
+use App\Models\License;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
-class HandleInertiaRequests extends Middleware
+final class HandleInertiaRequests extends Middleware
 {
     /**
      * The root template that's loaded on the first page visit.
@@ -40,8 +45,50 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'roles' => $request->user()?->getRoleNames() ?? [],
+                'organisation' => $request->user()?->organisation?->only(['id', 'name']),
+                'qcContext' => $this->qualityControllerContext($request->user()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * The quality controller's assigned licenses and their companies, shared
+     * on every page so the header switchers stay populated across the whole
+     * QC workflow.
+     *
+     * @return array{licenses: array<int, array<string, mixed>>, companies: list<array<string, mixed>>}|null
+     */
+    private function qualityControllerContext(?User $user): ?array
+    {
+        if (! $user instanceof User || ! $user->hasRole(Role::QualityController->value)) {
+            return null;
+        }
+
+        $licenses = $user->assignedLicenses()
+            ->with(['standard:id,code', 'company:id,name'])
+            ->latest('id')
+            ->get();
+
+        $companies = [];
+
+        foreach ($licenses as $license) {
+            if ($license->company !== null) {
+                $companies[$license->company->id] = $license->company->only(['id', 'name']);
+            }
+        }
+
+        return [
+            'licenses' => $licenses
+                ->map(fn (License $license): array => [
+                    'id' => $license->id,
+                    'standard' => $license->standard?->code,
+                    'company' => $license->company?->only(['id', 'name']),
+                ])
+                ->values()
+                ->all(),
+            'companies' => array_values($companies),
         ];
     }
 }

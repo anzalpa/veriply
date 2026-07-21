@@ -32,17 +32,10 @@ defineProps<Props>();
         </div>
 
         <!-- Hint or Error -->
-        <p
-            v-if="hint && !error"
-            class="text-sm text-muted-foreground"
-        >
+        <p v-if="hint && !error" class="text-sm text-muted-foreground">
             {{ hint }}
         </p>
-        <p
-            v-if="error"
-            class="text-sm text-destructive"
-            role="alert"
-        >
+        <p v-if="error" class="text-sm text-destructive" role="alert">
             {{ error }}
         </p>
     </div>

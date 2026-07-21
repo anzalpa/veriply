@@ -43,7 +43,7 @@ const resolvedItems = computed(() =>
                 'inline-flex items-center gap-1.5 border-b-2 px-1 py-4 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 active
                     ? 'border-primary text-foreground'
-                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
+                    : 'border-transparent text-nav-menu hover:border-border hover:text-foreground',
             ]"
         >
             <span>{{ label }}</span>
@@ -68,20 +68,24 @@ const resolvedItems = computed(() =>
                         item.active ? 'bg-primary/10' : 'hover:bg-muted',
                     ]"
                 >
-                    <span
-                        :class="[
-                            'block text-[13px] font-semibold',
-                            item.active ? 'text-primary' : 'text-foreground',
-                        ]"
-                    >
-                        {{ item.title }}
-                    </span>
-                    <span
-                        v-if="item.description"
-                        class="mt-px block text-xs text-muted-foreground"
-                    >
-                        {{ item.description }}
-                    </span>
+                    <div class="w-full">
+                        <span
+                            :class="[
+                                'block text-[13px] font-semibold',
+                                item.active
+                                    ? 'text-primary'
+                                    : 'text-foreground',
+                            ]"
+                        >
+                            {{ item.title }}
+                        </span>
+                        <span
+                            v-if="item.description"
+                            class="mt-px block text-xs text-muted-foreground"
+                        >
+                            {{ item.description }}
+                        </span>
+                    </div>
                 </Link>
             </DropdownMenuItem>
         </DropdownMenuContent>

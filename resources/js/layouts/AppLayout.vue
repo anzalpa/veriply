@@ -1,57 +1,141 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import AppHeader from '@/components/layout/AppHeader.vue';
 import AppNavigation from '@/components/layout/AppNavigation.vue';
+import { Toaster } from '@/components/ui/sonner';
+import { getInitials } from '@/composables/useInitials';
+import { dashboard } from '@/routes';
+import { show as qcLicenseShow } from '@/routes/qc/licenses';
 
+type ContextValue = {
+    name: string;
+    href?: string | null;
+};
+
+type ContextItem = {
+    id: string | number;
+    name: string;
+    href?: string | null;
+};
+
+// Prefixed so they never collide with page props of the same name
+// (Inertia passes page props to the persistent layout as well).
 type Props = {
-    organization?: string;
-    company?: string;
-    license?: string;
+    contextCompany?: ContextValue | null;
+    contextCompanies?: ContextItem[];
+    contextLicense?: ContextValue | null;
+    contextLicenses?: ContextItem[];
 };
 
 const props = withDefaults(defineProps<Props>(), {
-    organization: 'Anzal',
-    company: 'Test app',
-    license: 'main',
+    contextCompany: null,
+    contextCompanies: () => [],
+    contextLicense: null,
+    contextLicenses: () => [],
 });
 
 const page = usePage();
 
-// Dummy user data
-const user = {
-    name: 'Anzal',
-    email: 'anzal@example.com',
-    avatar: null,
-    initials: 'A',
-};
+const isAdmin = computed(() =>
+    (page.props.auth?.roles ?? []).includes('admin'),
+);
 
-// Sample organizations
-const organizations = [
-    { id: '1', name: 'Anzal' },
-    { id: '2', name: 'Acme Corporation' },
-    { id: '3', name: 'Tech Solutions Ltd' },
-    { id: '4', name: 'Global Enterprises' },
-];
+// Quality controllers can't change their org/company/license, so their
+// breadcrumb is shown without the switcher dropdowns.
+const isQualityController = computed(() =>
+    (page.props.auth?.roles ?? []).includes('quality-controller'),
+);
 
-// Sample companies
-const companies = [
-    { id: '1', name: 'Test app' },
-    { id: '2', name: 'Production app' },
-    { id: '3', name: 'Development app' },
-    { id: '4', name: 'Staging app' },
-];
+const user = computed(() => ({
+    name: page.props.auth.user.name,
+    email: page.props.auth.user.email,
+    avatar: page.props.auth.user.avatar ?? null,
+    initials: getInitials(page.props.auth.user.name),
+}));
 
-// Sample licenses
-const licenses = [
-    { id: '1', name: 'main' },
-    { id: '2', name: 'IS 303' },
-    { id: '3', name: 'IS 404' },
-    { id: '4', name: 'IS 505' },
-];
+const organisation = computed(() => page.props.auth?.organisation ?? null);
+
+// Clicking the organisation text returns to the organisation dashboard.
+const organization = computed(() =>
+    organisation.value
+        ? { name: organisation.value.name, href: dashboard().url }
+        : null,
+);
+
+const organizations = computed(() =>
+    organisation.value
+        ? [
+              {
+                  id: String(organisation.value.id),
+                  name: organisation.value.name,
+                  href: dashboard().url,
+              },
+          ]
+        : [],
+);
+
+// Quality controllers have no rooms: their assigned licenses and companies
+// are shared on every page, so the header switchers never go empty.
+const qcContext = computed(() => page.props.auth?.qcContext ?? null);
+
+const qcCurrentLicense = computed(() => qcContext.value?.licenses[0] ?? null);
+
+const company = computed<ContextValue | null>(() => {
+    if (props.contextCompany) {
+        return props.contextCompany;
+    }
+
+    return qcCurrentLicense.value?.company
+        ? { name: qcCurrentLicense.value.company.name, href: null }
+        : null;
+});
+
+const companies = computed<ContextItem[]>(() => {
+    if (props.contextCompanies.length > 0) {
+        return props.contextCompanies;
+    }
+
+    if (props.contextCompany) {
+        return [{ id: 'current', ...props.contextCompany }];
+    }
+
+    return (qcContext.value?.companies ?? []).map((item) => ({
+        id: item.id,
+        name: item.name,
+        href: null,
+    }));
+});
+
+const license = computed<ContextValue | null>(() => {
+    if (props.contextLicense) {
+        return props.contextLicense;
+    }
+
+    return qcCurrentLicense.value
+        ? {
+              name: qcCurrentLicense.value.standard ?? '—',
+              href: qcLicenseShow.url(qcCurrentLicense.value.id),
+          }
+        : null;
+});
+
+const licenses = computed<ContextItem[]>(() => {
+    if (props.contextLicenses.length > 0) {
+        return props.contextLicenses;
+    }
+
+    return (qcContext.value?.licenses ?? []).map((item) => ({
+        id: item.id,
+        name: item.standard ?? '—',
+        href: qcLicenseShow.url(item.id),
+    }));
+});
 </script>
 
 <template>
     <div class="flex min-h-screen flex-col bg-background">
+        <Toaster />
         <!-- Top Header Row: Logo + Org/Company/License + Avatar -->
         <AppHeader
             :organization="organization"
@@ -61,23 +145,29 @@ const licenses = [
             :organizations="organizations"
             :companies="companies"
             :licenses="licenses"
+            :show-context-switchers="!isAdmin"
+            :switchable="!isQualityController"
         />
 
         <!-- Navigation Menu Row -->
         <AppNavigation />
 
         <!-- Main Content Area -->
-        <div class="flex flex-1 flex-col bg-white p-[5px] pt-0">
-            <main class="flex flex-1 flex-col rounded-lg border bg-background px-4 pb-6 sm:px-6 lg:px-8">
-                <div class="mx-auto w-full max-w-7xl pt-6 pb-6">
+        <div class="flex flex-1 flex-col bg-card p-[5px] pt-0">
+            <main
+                class="flex flex-1 flex-col rounded-lg border bg-page-background px-4 pb-6 sm:px-6 lg:px-8"
+            >
+                <div class="mx-auto w-full max-w-7xl px-4 pt-6 pb-6 lg:px-8">
                     <slot />
                 </div>
             </main>
         </div>
 
         <!-- Footer -->
-        <footer class="shrink-0 bg-white px-4 py-3 sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-7xl text-center text-sm text-muted-foreground">
+        <footer class="shrink-0 bg-card px-4 py-3 sm:px-6 lg:px-8">
+            <div
+                class="mx-auto max-w-7xl text-center text-sm text-muted-foreground"
+            >
                 <p>© 2026 Laravel · Crafted by Artisans</p>
             </div>
         </footer>

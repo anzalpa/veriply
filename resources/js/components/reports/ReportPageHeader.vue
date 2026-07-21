@@ -46,7 +46,9 @@ const emit = defineEmits(['action']);
                 <ChevronRight class="size-[11px] text-muted-foreground" />
                 <span class="text-muted-foreground">Reports</span>
                 <ChevronRight class="size-[11px] text-muted-foreground" />
-                <span class="font-medium text-foreground">{{ breadcrumbCurrent }}</span>
+                <span class="font-medium text-foreground">{{
+                    breadcrumbCurrent
+                }}</span>
             </nav>
 
             <h1 class="text-[22px] font-bold tracking-tight text-foreground">

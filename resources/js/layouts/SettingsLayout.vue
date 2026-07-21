@@ -2,12 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-const settingsItems = [
-    { label: 'General', href: '/settings/general' },
-    { label: 'Profile', href: '/settings/profile' },
-    { label: 'Appearance', href: '/settings/appearance' },
-    { label: 'Security', href: '/settings/security' },
-];
+const settingsItems = [{ label: 'General', href: '/settings/general' }];
 
 const isActive = (href: string) => {
     return window.location.pathname === href;
@@ -18,7 +13,9 @@ const isActive = (href: string) => {
     <div class="flex gap-6">
         <aside class="w-48 shrink-0">
             <nav class="space-y-1">
-                <h2 class="mb-3 px-3 text-sm font-semibold text-foreground">Settings</h2>
+                <h2 class="mb-3 px-3 text-sm font-semibold text-foreground">
+                    Settings
+                </h2>
                 <Link
                     v-for="item in settingsItems"
                     :key="item.href"

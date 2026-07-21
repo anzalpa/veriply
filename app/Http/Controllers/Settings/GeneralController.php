@@ -1,50 +1,49 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\Scale;
+use App\Models\BendingClass;
+use App\Models\License;
+use App\Models\Standard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class GeneralController
+final class GeneralController
 {
     /**
-     * Display the general settings page.
+     * Show the general settings page with the user's license form.
+     *
+     * Quality controllers maintain their assigned license here, including
+     * the bending class that drives the report pass values.
      */
     public function edit(Request $request): Response
     {
-        // Mock environment data - replace with actual data from your database
-        $environment = [
-            'name' => 'main',
-            'handle' => 'main',
-            'color' => 'blue',
-            'gitBranch' => 'main',
-            'phpVersion' => 'PHP 8.4',
-            'nodeVersion' => 'Node 22',
-        ];
+        $user = $request->user() ?? abort(401);
+
+        $license = $user->assignedLicenses()->with('brands:id,license_id,name')->latest('id')->first();
 
         return Inertia::render('settings/General', [
-            'environment' => $environment,
+            'license' => $license === null ? null : [
+                'id' => $license->id,
+                'standard_id' => $license->standard_id,
+                'bending_class_id' => $license->bending_class_id,
+                'cml_number' => $license->cml_number,
+                'invoice_number_pattern' => $license->invoice_number_pattern,
+                'granted_at' => $license->granted_at?->format('Y-m-d'),
+                'valid_till' => $license->expires_at?->format('Y-m-d'),
+                'scale' => $license->scale?->value,
+                'brands' => $license->brands->pluck('name'),
+            ],
+            'standards' => Standard::query()->orderBy('code')->get(['id', 'code', 'name']),
+            'bendingClasses' => BendingClass::query()->orderBy('moe_min_average')->get(['id', 'name']),
+            'scales' => collect(Scale::cases())->map(fn (Scale $scale): array => [
+                'value' => $scale->value,
+                'label' => $scale->label(),
+            ]),
         ]);
-    }
-
-    /**
-     * Update the general settings.
-     */
-    public function update(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'handle' => ['required', 'string', 'max:255', 'alpha_dash'],
-            'color' => ['required', 'string', 'in:blue,green,orange,purple,red,yellow,cyan,gray'],
-            'gitBranch' => ['required', 'string'],
-            'phpVersion' => ['required', 'string'],
-            'nodeVersion' => ['required', 'string'],
-        ]);
-
-        // TODO: Save the environment settings to your database
-        // For now, just redirect back with success message
-
-        return redirect()->back()->with('success', 'Settings updated successfully.');
     }
 }

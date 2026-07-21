@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+    level: max
+
+    treatPhpDocTypesAsCertain: false
+
+    parseModelCastsMethod: true
+
+    paths:
+        - app
+        - config
+        - bootstrap
+        - database/factories
+        - routes

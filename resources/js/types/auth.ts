@@ -10,19 +10,23 @@ export type User = {
     [key: string]: unknown;
 };
 
-export type Auth = {
-    user: User;
+export type QcContextLicense = {
+    id: number;
+    standard: string | null;
+    company: { id: number; name: string } | null;
 };
 
-/* @chisel-passkeys */
-export type Passkey = {
-    id: number;
-    name: string;
-    authenticator: string | null;
-    created_at_diff: string;
-    last_used_at_diff: string | null;
+export type QcContext = {
+    licenses: QcContextLicense[];
+    companies: { id: number; name: string }[];
 };
-/* @end-chisel-passkeys */
+
+export type Auth = {
+    user: User;
+    roles: string[];
+    organisation: { id: number; name: string } | null;
+    qcContext: QcContext | null;
+};
 
 export type TwoFactorConfigContent = {
     title: string;

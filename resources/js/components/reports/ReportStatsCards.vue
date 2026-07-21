@@ -41,10 +41,12 @@ const stats = computed(() => [
         <div
             v-for="stat in stats"
             :key="stat.label"
-            class="animate-in fade-in slide-in-from-bottom-2 fill-mode-both rounded-xl border border-border bg-card px-[17px] py-[15px] shadow-sm transition-colors duration-500"
+            class="animate-in rounded-xl border border-border bg-card px-[17px] py-[15px] shadow-sm transition-colors duration-500 fill-mode-both fade-in slide-in-from-bottom-2"
             :style="{ animationDelay: stat.delay }"
         >
-            <div class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div
+                class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
                 <span
                     v-if="stat.dot"
                     class="size-[7px] rounded-full"
@@ -52,7 +54,9 @@ const stats = computed(() => [
                 />
                 {{ stat.label }}
             </div>
-            <div class="mt-1 text-[25px] font-bold tracking-tight text-foreground">
+            <div
+                class="mt-1 text-[25px] font-bold tracking-tight text-foreground"
+            >
                 {{ stat.value }}
             </div>
         </div>
