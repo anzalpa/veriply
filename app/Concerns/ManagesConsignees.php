@@ -4,14 +4,38 @@ declare(strict_types=1);
 
 namespace App\Concerns;
 
+use App\Models\Company;
 use App\Models\Consignee;
 use App\Models\Country;
 use App\Models\District;
 use App\Models\State;
 use Illuminate\Database\Eloquent\Collection;
+use Inertia\Inertia;
 
 trait ManagesConsignees
 {
+    /**
+     * The consignees a company may pick from: its own and its
+     * organisation's, as id/name rows sorted by name.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    protected function consigneeOptions(Company $company): array
+    {
+        $organisation = $company->organisation()->firstOrFail();
+
+        return array_values(
+            $company->consignees()->get(['id', 'name'])
+                ->concat($organisation->consignees()->get(['id', 'name']))
+                ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+                ->map(fn (Consignee $consignee): array => [
+                    'id' => $consignee->id,
+                    'name' => $consignee->name,
+                ])
+                ->all(),
+        );
+    }
+
     /**
      * Map a consignee to a table row, including the per-row action URLs
      * (null when the viewer cannot edit or delete it in this context).
@@ -32,6 +56,29 @@ trait ManagesConsignees
             'edit_url' => $editUrl,
             'delete_url' => $deleteUrl,
         ];
+    }
+
+    /**
+     * Delete the consignee, unless invoices still refer to it.
+     *
+     * The invoices table restricts deletion, so removing a consignee that
+     * has been billed would fail at the database. Report that as a toast
+     * the user can act on instead of letting the query error surface.
+     */
+    protected function deleteConsignee(Consignee $consignee): void
+    {
+        if ($consignee->invoices()->exists()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => __('This consignee is used on one or more invoices and cannot be deleted.'),
+            ]);
+
+            return;
+        }
+
+        $consignee->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consignee deleted.')]);
     }
 
     /**

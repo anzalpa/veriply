@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Consignee;
 use App\Models\Country;
 use App\Models\District;
+use App\Models\Invoice;
 use App\Models\License;
 use App\Models\Organisation;
 use App\Models\State;
@@ -219,6 +220,19 @@ it('lets quality controllers delete a consignee', function () {
         ->assertToast('Consignee deleted.');
 
     expect(Consignee::whereKey($consignee->id)->exists())->toBeFalse();
+});
+
+it('refuses to delete a consignee used on an invoice', function () {
+    ['qc' => $qc, 'company' => $company] = consigneeFixture();
+    $consignee = Consignee::factory()->ownedBy($company)->create();
+    Invoice::factory()->for($company)->for($consignee)->create();
+
+    $this->actingAs($qc)
+        ->delete(route('qc.companies.consignees.destroy', [$company, $consignee]))
+        ->assertRedirect(route('qc.companies.consignees.index', $company))
+        ->assertToast('This consignee is used on one or more invoices and cannot be deleted.');
+
+    expect(Consignee::whereKey($consignee->id)->exists())->toBeTrue();
 });
 
 it('returns not found for a consignee of another company', function () {

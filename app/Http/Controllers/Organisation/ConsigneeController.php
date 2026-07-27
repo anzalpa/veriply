@@ -99,9 +99,7 @@ final class ConsigneeController
         $organisation = $this->resolveOrganisation($request);
         $this->authorizeConsignee($organisation, $consignee);
 
-        $consignee->delete();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consignee deleted.')]);
+        $this->deleteConsignee($consignee);
 
         return to_route('organisation.consignees.index');
     }

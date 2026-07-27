@@ -3,6 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import OrganisationController from '@/actions/App/Http/Controllers/Admin/OrganisationController';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import Heading from '@/components/Heading.vue';
+import FormColorPicker from '@/components/form/FormColorPicker.vue';
 import FormGroup from '@/components/form/FormGroup.vue';
 import FormGroupRow from '@/components/form/FormGroupRow.vue';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,17 @@ const breadcrumbs = [
                         :default-value="organisation.name"
                         required
                         placeholder="Organisation name"
+                    />
+                </FormGroupRow>
+
+                <FormGroupRow
+                    label="Color"
+                    description="The color of the organisation's chip in the header."
+                    :error="errors.color"
+                >
+                    <FormColorPicker
+                        :default-value="organisation.color"
+                        :preview-name="organisation.name"
                     />
                 </FormGroupRow>
             </FormGroup>

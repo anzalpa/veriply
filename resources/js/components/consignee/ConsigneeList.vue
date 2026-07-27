@@ -1,7 +1,9 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import { MapPin, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
 import AppDataTable from '@/components/AppDataTable.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,14 +44,17 @@ const hasActions = props.consignees.some(
     (consignee) => consignee.edit_url || consignee.delete_url,
 );
 
-const destroy = (consignee) => {
-    router.delete(consignee.delete_url, {
-        preserveScroll: true,
-        onBefore: () =>
-            confirm(
-                `Delete consignee “${consignee.name}”? This cannot be undone.`,
-            ),
-    });
+// The consignee awaiting delete confirmation; null closes the dialog.
+const consigneeToDelete = ref(null);
+
+const confirmDelete = (consignee) => {
+    consigneeToDelete.value = null;
+
+    if (!consignee) {
+        return;
+    }
+
+    router.delete(consignee.delete_url, { preserveScroll: true });
 };
 </script>
 
@@ -146,7 +151,7 @@ const destroy = (consignee) => {
                             size="icon"
                             class="text-muted-foreground hover:text-destructive"
                             :aria-label="`Delete ${row.name}`"
-                            @click="destroy(row)"
+                            @click="consigneeToDelete = row"
                         >
                             <Trash2 class="size-4" />
                         </Button>
@@ -155,5 +160,20 @@ const destroy = (consignee) => {
                 </div>
             </template>
         </AppDataTable>
+
+        <ConfirmDialog
+            :open="consigneeToDelete !== null"
+            title="Delete consignee?"
+            :description="
+                consigneeToDelete
+                    ? `“${consigneeToDelete.name}” will be removed. This cannot be undone.`
+                    : ''
+            "
+            confirm-label="Delete"
+            destructive
+            :payload="consigneeToDelete"
+            @update:open="(open) => !open && (consigneeToDelete = null)"
+            @confirm="confirmDelete"
+        />
     </div>
 </template>

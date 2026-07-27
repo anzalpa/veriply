@@ -28,6 +28,7 @@ final class StaticBendingReportController
             'license' => [
                 'id' => $license->id,
                 'standard' => $license->standard?->code,
+                'color' => $license->color?->value,
             ],
             'reports' => $license->staticBendingReports()
                 ->with('bendingClass:id,name')
@@ -65,6 +66,7 @@ final class StaticBendingReportController
             'license' => [
                 'id' => $license->id,
                 'standard' => $license->standard?->code,
+                'color' => $license->color?->value,
             ],
             'bendingClass' => $license->bendingClass?->only([
                 'name',

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\StoreCompanyRequest;
 use App\Http\Requests\Admin\UpdateCompanyRequest;
 use App\Models\Company;
 use App\Models\Organisation;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,7 +31,7 @@ final class CompanyController
             'companies' => $organisation->companies()
                 ->withCount('licenses')
                 ->orderBy('name')
-                ->get(['id', 'name', 'created_at']),
+                ->get(['id', 'name', 'color', 'created_at']),
         ]);
     }
 
@@ -60,7 +61,7 @@ final class CompanyController
 
         Gate::authorize('create', Company::class);
 
-        $company = $organisation->companies()->create(['name' => $request->validated('name')]);
+        $company = $organisation->companies()->create($this->companyAttributes($request));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Company created.')]);
 
@@ -83,7 +84,7 @@ final class CompanyController
         Gate::authorize('update', $company);
 
         return Inertia::render('organisation/companies/Edit', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
         ]);
     }
 
@@ -96,11 +97,24 @@ final class CompanyController
 
         Gate::authorize('update', $company);
 
-        $company->update(['name' => $request->validated('name')]);
+        $company->update($this->companyAttributes($request));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Company updated.')]);
 
         return to_route('organisation.companies.index');
+    }
+
+    /**
+     * Map the validated company input to model attributes.
+     *
+     * @return array{name: mixed, color: mixed}
+     */
+    private function companyAttributes(FormRequest $request): array
+    {
+        return [
+            'name' => $request->validated('name'),
+            'color' => $request->validated('color'),
+        ];
     }
 
     /**

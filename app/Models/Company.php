@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ChipColor;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-#[Fillable(['organisation_id', 'name', 'working_days'])]
+#[Fillable(['organisation_id', 'name', 'color', 'working_days'])]
 final class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
@@ -79,6 +80,21 @@ final class Company extends Model
     }
 
     /**
+     * The first letter of each word of the company's name, which the
+     * control unit numbers of its reports are built from: "Afnitha Ply
+     * Boards" gives "APB". Empty when the name holds no letters.
+     */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/', trim($this->name)) ?: [];
+
+        return mb_strtoupper(implode('', array_map(
+            fn (string $word): string => mb_substr($word, 0, 1),
+            array_filter($words, fn (string $word): bool => preg_match('/^\p{L}/u', $word) === 1),
+        )));
+    }
+
+    /**
      * Remove the company's consignees and suppliers when it is deleted,
      * since the polymorphic owner has no database-level cascade.
      */
@@ -98,6 +114,7 @@ final class Company extends Model
     protected function casts(): array
     {
         return [
+            'color' => ChipColor::class,
             'working_days' => 'array',
         ];
     }

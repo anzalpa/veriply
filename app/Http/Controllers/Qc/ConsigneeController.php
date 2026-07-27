@@ -26,7 +26,7 @@ final class ConsigneeController
         Gate::authorize('view', $company);
 
         return Inertia::render('qc/consignees/Index', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'consignees' => $this->consigneesFor($company),
             'createUrl' => route('qc.companies.consignees.create', $company),
         ]);
@@ -40,7 +40,7 @@ final class ConsigneeController
         Gate::authorize('view', $company);
 
         return Inertia::render('qc/consignees/Create', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             ...$this->locationOptions(),
         ]);
     }
@@ -68,7 +68,7 @@ final class ConsigneeController
         $this->authorizeCompanyConsignee($company, $consignee);
 
         return Inertia::render('qc/consignees/Edit', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'consignee' => $this->consigneeFormData($consignee),
             ...$this->locationOptions(),
         ]);
@@ -97,9 +97,7 @@ final class ConsigneeController
         Gate::authorize('view', $company);
         $this->authorizeCompanyConsignee($company, $consignee);
 
-        $consignee->delete();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Consignee deleted.')]);
+        $this->deleteConsignee($consignee);
 
         return to_route('qc.companies.consignees.index', $company);
     }

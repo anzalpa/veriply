@@ -22,11 +22,11 @@ final class OrganisationCompanyController
         Gate::authorize('viewAny', Company::class);
 
         return Inertia::render('admin/organisations/companies/Index', [
-            'organisation' => $organisation->only(['id', 'name']),
+            'organisation' => $organisation->only(['id', 'name', 'color']),
             'companies' => $organisation->companies()
                 ->withCount('licenses')
                 ->latest('id')
-                ->get(['id', 'name', 'created_at']),
+                ->get(['id', 'name', 'color', 'created_at']),
         ]);
     }
 
@@ -38,7 +38,7 @@ final class OrganisationCompanyController
         Gate::authorize('create', Company::class);
 
         return Inertia::render('admin/organisations/companies/Create', [
-            'organisation' => $organisation->only(['id', 'name']),
+            'organisation' => $organisation->only(['id', 'name', 'color']),
         ]);
     }
 
@@ -52,7 +52,10 @@ final class OrganisationCompanyController
     {
         Gate::authorize('create', Company::class);
 
-        $company = $organisation->companies()->create(['name' => $request->validated('name')]);
+        $company = $organisation->companies()->create([
+            'name' => $request->validated('name'),
+            'color' => $request->validated('color'),
+        ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Company created.')]);
 

@@ -31,6 +31,7 @@ final class GeneralController
                 'id' => $license->id,
                 'standard_id' => $license->standard_id,
                 'bending_class_id' => $license->bending_class_id,
+                'color' => $license->color?->value,
                 'cml_number' => $license->cml_number,
                 'invoice_number_pattern' => $license->invoice_number_pattern,
                 'granted_at' => $license->granted_at?->format('Y-m-d'),

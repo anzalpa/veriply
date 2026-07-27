@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils"
 
 import 'vue-sonner/style.css';
 
-const props = defineProps<ToasterProps>()
+const props = withDefaults(defineProps<ToasterProps>(), {
+  position: "bottom-center",
+  richColors: true,
+})
 </script>
 
 <template>
@@ -17,6 +20,12 @@ const props = defineProps<ToasterProps>()
       '--normal-text': 'var(--popover-foreground)',
       '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      '--success-bg': 'var(--success)',
+      '--success-text': 'var(--success-foreground)',
+      '--success-border': 'var(--success)',
+      '--error-bg': 'var(--destructive)',
+      '--error-text': 'var(--destructive-foreground)',
+      '--error-border': 'var(--destructive)',
     }"
     v-bind="props"
   >

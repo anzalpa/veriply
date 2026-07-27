@@ -20,12 +20,16 @@ Route::middleware(['auth', 'verified', 'role:quality-controller'])
     ->name('qc.')
     ->group(function (): void {
         Route::get('book-keep', [BookKeepController::class, 'index'])->name('book-keep.index');
+        Route::post('book-keep', [BookKeepController::class, 'store'])->name('book-keep.store');
         Route::post('book-keep/invoices/parse', [InvoiceController::class, 'parse'])->name('book-keep.invoices.parse');
         Route::post('book-keep/invoices', [InvoiceController::class, 'store'])->name('book-keep.invoices.store');
         Route::post('book-keep/consignees', [BookKeepConsigneeController::class, 'store'])->name('book-keep.consignees.store');
         Route::post('book-keep/core-veneer-reports', [CoreVeneerReportController::class, 'store'])->name('book-keep.core-veneer-reports.store');
         Route::post('book-keep/face-veneer-reports', [FaceVeneerReportController::class, 'store'])->name('book-keep.face-veneer-reports.store');
         Route::post('book-keep/dimension-reports', [DimensionReportController::class, 'store'])->name('book-keep.dimension-reports.store');
+
+        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
 
         Route::get('licenses/{license}', [LicenseController::class, 'show'])->name('licenses.show');
         Route::put('licenses/{license}', [LicenseController::class, 'update'])->name('licenses.update');

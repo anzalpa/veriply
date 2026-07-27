@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { Building2, KeyRound, Pencil, Plus } from '@lucide/vue';
 import CompanyController from '@/actions/App/Http/Controllers/Organisation/CompanyController';
 import Heading from '@/components/Heading.vue';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import LetterChip from '@/components/LetterChip.vue';
 import { Button } from '@/components/ui/button';
 import {
     Empty,
@@ -71,13 +71,11 @@ defineProps({
                 <div
                     class="pointer-events-none relative z-0 flex items-center gap-3 pr-8"
                 >
-                    <Avatar class="size-11 rounded-xl">
-                        <AvatarFallback
-                            class="rounded-xl bg-primary/10 text-base font-bold text-primary"
-                        >
-                            {{ company.name.charAt(0).toUpperCase() }}
-                        </AvatarFallback>
-                    </Avatar>
+                    <LetterChip
+                        :name="company.name"
+                        :color="company.color"
+                        size="lg"
+                    />
 
                     <div class="min-w-0">
                         <h2

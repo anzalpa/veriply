@@ -21,6 +21,7 @@ final class OrganisationFactory extends Factory
     {
         return [
             'name' => fake()->company(),
+            'color' => null,
         ];
     }
 }

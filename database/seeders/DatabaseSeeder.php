@@ -17,6 +17,7 @@ final class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             DimensionSeeder::class,
             StandardSeeder::class,
+            DimensionToleranceSeeder::class,
             BendingClassSeeder::class,
             LocationSeeder::class,
             SuperAdminSeeder::class,

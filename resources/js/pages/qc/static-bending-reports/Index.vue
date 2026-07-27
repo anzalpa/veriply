@@ -44,6 +44,7 @@ setLayoutProps({
     contextLicense: {
         name: props.license.standard,
         href: qcLicenseShow.url(props.license.id),
+        color: props.license.color,
     },
 });
 

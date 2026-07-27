@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ChipColor;
 use Database\Factories\OrganisationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-#[Fillable(['name'])]
+#[Fillable(['name', 'color'])]
 final class Organisation extends Model
 {
     /** @use HasFactory<OrganisationFactory> */
@@ -80,5 +81,17 @@ final class Organisation extends Model
             $organisation->suppliers()->delete();
             $organisation->companies->each->delete();
         });
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'color' => ChipColor::class,
+        ];
     }
 }

@@ -38,7 +38,7 @@ final class ConsigneeController
             ->map(fn (Consignee $consignee): array => $this->consigneeRow($consignee, 'Company', null, null));
 
         return Inertia::render('company/consignees/Index', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'consignees' => $organisationConsignees->concat($companyConsignees)->all(),
         ]);
     }

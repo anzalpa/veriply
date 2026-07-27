@@ -1,34 +1,45 @@
 <script setup>
-import { useHttp } from '@inertiajs/vue3';
-import { CheckCircle2 } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import ReportStack from '@/components/qc/book-keep/ReportStack.vue';
+import ReportTable from '@/components/qc/book-keep/ReportTable.vue';
+import { useReportLayout } from '@/composables/useReportLayout';
+import {
+    allowedPercentRange,
+    allowedRange,
+    formatRange,
+    inRange,
+    toleranceFor,
+} from '@/lib/dimensionTolerances';
 import { generateReportDate } from '@/lib/reportDate';
-import { store as dimensionStore } from '@/routes/qc/book-keep/dimension-reports';
+
+// The dimension rows being built, owned by the book keep page.
+const model = defineModel({ type: Array, required: true });
 
 const props = defineProps({
+    // Validation messages from the final save, keyed "dimension_rows.*".
+    errors: { type: Object, default: () => ({}) },
+    // The invoice draft whose sheet sizes are measured here.
     invoice: { type: Object, required: true },
+    dimensions: { type: Array, default: () => [] },
     workingDays: { type: Array, default: () => [] },
+    // The tolerances of the license's standard, which the pass range of
+    // every measurement is worked out from.
+    tolerances: { type: Array, default: () => [] },
 });
 
-// How far the observed measurements sit from the nominal size. The
-// system generates values inside these margins; every field stays
-// editable, and the equations that will replace them go here.
-const OBSERVED = {
-    lengthMin: 0.5,
-    lengthMax: 1.5,
-    widthMin: 0.5,
-    widthMax: 1.5,
-    thicknessMin: 0.05,
-    thicknessMax: 0.15,
-    thicknessSpread: 0.2,
-    edgeStraightnessMin: 0.2,
-    edgeStraightnessMax: 0.5,
-    squarenessMin: 0.1,
-    squarenessMax: 0.4,
-};
+// Where a generated measurement sits inside its pass range: boards are cut
+// a little oversize, so the value lands just above nominal rather than in
+// the middle of the tolerance.
+const OVERSIZE_MIN = 0.05;
+const OVERSIZE_MAX = 0.3;
+
+// How much of the remaining thickness headroom the measured range spans.
+const THICKNESS_SPREAD = 0.4;
+
+// Where a maximum-only deviation lands, as a share of its limit.
+const DEVIATION_MIN = 0.15;
+const DEVIATION_MAX = 0.5;
 
 // Workmanship is not measured, it is confirmed.
 const WORKMANSHIP = 'Confirm';
@@ -40,314 +51,366 @@ const SAMPLE_SIZES = [10, 5, 3, 2, 1];
 const sampleCount = (quantity) =>
     SAMPLE_SIZES.find((size) => size < quantity) ?? 1;
 
-const randomInRange = (min, max, decimals) =>
+const randomBetween = (min, max, decimals) =>
     (min + Math.random() * (max - min)).toFixed(decimals);
+
+const dimensionById = (id) =>
+    props.dimensions.find((dimension) => String(dimension.id) === String(id));
 
 /**
  * The sheet sizes sold on the invoice, one row each. A size billed on
  * more than one line is measured once, against the total quantity.
  */
-const invoiceSizes = () => {
-    const sizes = new Map();
+const sizes = computed(() => {
+    const collected = new Map();
 
     for (const item of props.invoice.items ?? []) {
-        const existing = sizes.get(item.dimension_id);
+        const dimension = dimensionById(item.dimension_id);
+
+        if (!dimension) {
+            continue;
+        }
+
+        const existing = collected.get(dimension.id);
 
         if (existing) {
-            existing.quantity += Number(item.quantity);
+            existing.quantity += Number(item.quantity) || 0;
 
             continue;
         }
 
-        sizes.set(item.dimension_id, {
-            dimension_id: item.dimension_id,
-            label: item.dimension,
-            length_mm: Number(item.length_mm),
-            width_mm: Number(item.width_mm),
-            thickness_mm: Number(item.thickness_mm),
-            quantity: Number(item.quantity),
+        collected.set(dimension.id, {
+            dimension_id: dimension.id,
+            label: dimension.label,
+            length_mm: Number(dimension.length_mm),
+            width_mm: Number(dimension.width_mm),
+            thickness_mm: Number(dimension.thickness_mm),
+            quantity: Number(item.quantity) || 0,
         });
     }
 
-    return [...sizes.values()];
+    return [...collected.values()];
+});
+
+const hasTolerances = computed(() => props.tolerances.length > 0);
+
+/**
+ * The pass range of every measurement taken on a sheet size. Length, width
+ * and thickness are measured in millimetres against their nominal size;
+ * squareness and edge straightness are recorded as the percentage the
+ * standard states them in, so their range stays in percent.
+ */
+const rangesFor = (size) => {
+    const tolerance = (attribute) =>
+        toleranceFor(props.tolerances, attribute, size.thickness_mm);
+
+    return {
+        length: allowedRange(tolerance('length'), size.length_mm),
+        width: allowedRange(tolerance('width'), size.width_mm),
+        thickness: allowedRange(tolerance('thickness'), size.thickness_mm),
+        squareness: allowedPercentRange(tolerance('squareness')),
+        edgeStraightness: allowedPercentRange(tolerance('edge_straightness')),
+    };
 };
 
-// The nominal size each row was generated from, kept aside so the row
-// can show what was sold without sending it back to the server.
-const sizes = ref([]);
+const rangesByDimension = computed(
+    () =>
+        new Map(
+            sizes.value.map((size) => [size.dimension_id, rangesFor(size)]),
+        ),
+);
+
+const rangesOf = (row) => rangesByDimension.value.get(row.dimension_id) ?? null;
+
+/** A measurement just above nominal, comfortably inside its pass range. */
+const oversized = (range, nominal, decimals) => {
+    if (!range) {
+        return nominal.toFixed(decimals);
+    }
+
+    const headroom = range[1] - nominal;
+
+    return randomBetween(
+        nominal + headroom * OVERSIZE_MIN,
+        nominal + headroom * OVERSIZE_MAX,
+        decimals,
+    );
+};
+
+/** A deviation well inside a maximum. */
+const deviation = (range, decimals) =>
+    range
+        ? randomBetween(
+              range[1] * DEVIATION_MIN,
+              range[1] * DEVIATION_MAX,
+              decimals,
+          )
+        : (0).toFixed(decimals);
 
 const generatedRows = () => {
-    sizes.value = invoiceSizes();
     const date = generateReportDate(props.invoice.date, props.workingDays);
 
     return sizes.value.map((size) => {
-        const thicknessMin =
-            size.thickness_mm +
-            Number(
-                randomInRange(OBSERVED.thicknessMin, OBSERVED.thicknessMax, 2),
-            );
+        const ranges = rangesFor(size);
+        const thicknessMin = Number(
+            oversized(ranges.thickness, size.thickness_mm, 2),
+        );
+        const thicknessMax = ranges.thickness
+            ? thicknessMin +
+              (ranges.thickness[1] - thicknessMin) * THICKNESS_SPREAD
+            : thicknessMin;
 
         return {
             dimension_id: size.dimension_id,
             date,
-            length_observed: (
-                size.length_mm +
-                Number(randomInRange(OBSERVED.lengthMin, OBSERVED.lengthMax, 2))
-            ).toFixed(2),
-            width_observed: (
-                size.width_mm +
-                Number(randomInRange(OBSERVED.widthMin, OBSERVED.widthMax, 2))
-            ).toFixed(2),
+            length_observed: oversized(ranges.length, size.length_mm, 2),
+            width_observed: oversized(ranges.width, size.width_mm, 2),
             thickness_observed_min: thicknessMin.toFixed(2),
-            thickness_observed_max: (
-                thicknessMin + OBSERVED.thicknessSpread
-            ).toFixed(2),
-            edge_straightness: randomInRange(
-                OBSERVED.edgeStraightnessMin,
-                OBSERVED.edgeStraightnessMax,
-                2,
-            ),
-            squareness: randomInRange(
-                OBSERVED.squarenessMin,
-                OBSERVED.squarenessMax,
-                2,
-            ),
+            thickness_observed_max: thicknessMax.toFixed(2),
+            edge_straightness_percent: deviation(ranges.edgeStraightness, 2),
+            squareness_percent: deviation(ranges.squareness, 2),
             workmanship: WORKMANSHIP,
             remark: `${sampleCount(size.quantity)} samples tested`,
         };
     });
 };
 
-const http = useHttp({
-    invoice_id: props.invoice.id,
-    rows: generatedRows(),
-});
-
-const saved = ref(false);
-
-// Regenerate whenever a different invoice reaches this step.
-watch(
-    () => props.invoice.id,
-    () => {
-        http.invoice_id = props.invoice.id;
-        http.rows = generatedRows();
-        http.clearErrors();
-        saved.value = false;
-    },
+// The sizes and quantities the rows were generated from. Correcting the
+// invoice changes what has to be measured, so the rows follow it.
+const signature = computed(() =>
+    sizes.value
+        .map((size) => `${size.dimension_id}:${size.quantity}`)
+        .join('|'),
 );
 
-const columns = [
-    { key: 'date', label: 'Date', hint: '1 week before invoice' },
-    { key: 'size', label: 'Size and thickness', hint: 'From the invoice' },
-    { key: 'length', label: 'Length', hint: 'Observed, mm' },
-    { key: 'width', label: 'Width', hint: 'Observed, mm' },
-    { key: 'thickness', label: 'Thickness', hint: 'Observed min – max, mm' },
-    { key: 'edge', label: 'Edge straightness', hint: 'Observed, mm' },
-    { key: 'squareness', label: 'Squareness', hint: 'Observed, mm' },
-    {
-        key: 'workmanship',
-        label: 'Workmanship',
-        hint: 'Confirmed, not measured',
+watch(
+    [signature, () => props.invoice.date],
+    () => {
+        model.value = generatedRows();
     },
-    { key: 'remark', label: 'Remark', hint: 'Sheets sampled' },
-];
+    { immediate: model.value.length === 0 },
+);
 
-const submit = () => {
-    http.post(dimensionStore.url(), {
-        onSuccess: () => {
-            saved.value = true;
-        },
-    });
+/** Which of a row's measurements fall inside their pass range. */
+const checksOf = (row) => {
+    const ranges = rangesOf(row);
+
+    if (!ranges) {
+        return null;
+    }
+
+    return {
+        length: inRange(row.length_observed, ranges.length),
+        width: inRange(row.width_observed, ranges.width),
+        thicknessMin: inRange(row.thickness_observed_min, ranges.thickness),
+        thicknessMax: inRange(row.thickness_observed_max, ranges.thickness),
+        edgeStraightness: inRange(
+            row.edge_straightness_percent,
+            ranges.edgeStraightness,
+        ),
+        squareness: inRange(row.squareness_percent, ranges.squareness),
+    };
 };
+
+const rowPassed = (row) => {
+    const checks = checksOf(row);
+
+    return checks === null || Object.values(checks).every(Boolean);
+};
+
+const sizeFor = (row) =>
+    sizes.value.find((size) => size.dimension_id === row.dimension_id);
+
+const percentRange = (range) => (range ? `${formatRange(range)} %` : '');
+
+/**
+ * One sheet size as a list of fields, which the stack shows as a group of
+ * rows and the table as a line of columns. `pass` is the range the value
+ * has to fall inside, shown under the field either way.
+ */
+const fieldsFor = (row, index, { includeSize = true } = {}) => {
+    const ranges = rangesOf(row) ?? {};
+    const checks = checksOf(row) ?? {};
+    const size = sizeFor(row);
+    const error = (field) => props.errors[`dimension_rows.${index}.${field}`];
+
+    return [
+        {
+            key: 'date',
+            label: 'Date',
+            description: 'One week before the invoice, a working day.',
+            hint: '1 week before invoice',
+            type: 'date',
+            width: 'w-40',
+            error: error('date'),
+        },
+        ...(includeSize
+            ? [
+                  {
+                      key: 'size',
+                      label: 'Size and thickness',
+                      description: 'Taken from the invoice line items.',
+                      hint: 'From the invoice',
+                      control: 'static',
+                      value: size?.label ?? '—',
+                      note: `${size?.quantity ?? 0} sheets sold`,
+                  },
+              ]
+            : []),
+        {
+            key: 'length_observed',
+            label: 'Length',
+            description: `Passes between ${formatRange(ranges.length)} mm`,
+            hint: 'Observed, mm',
+            pass: ranges.length ? `${formatRange(ranges.length)} mm` : '',
+            type: 'number',
+            step: '0.01',
+            numeric: true,
+            width: 'w-28',
+            invalid: checks.length === false,
+            error: error('length_observed'),
+        },
+        {
+            key: 'width_observed',
+            label: 'Width',
+            description: `Passes between ${formatRange(ranges.width)} mm`,
+            hint: 'Observed, mm',
+            pass: ranges.width ? `${formatRange(ranges.width)} mm` : '',
+            type: 'number',
+            step: '0.01',
+            numeric: true,
+            width: 'w-28',
+            invalid: checks.width === false,
+            error: error('width_observed'),
+        },
+        {
+            key: 'thickness',
+            label: 'Thickness',
+            description: `Passes between ${formatRange(ranges.thickness)} mm`,
+            hint: 'Observed min – max, mm',
+            pass: ranges.thickness ? `${formatRange(ranges.thickness)} mm` : '',
+            control: 'range',
+            from: 'thickness_observed_min',
+            to: 'thickness_observed_max',
+            step: '0.01',
+            invalidFrom: checks.thicknessMin === false,
+            invalidTo: checks.thicknessMax === false,
+            error:
+                error('thickness_observed_min') ??
+                error('thickness_observed_max'),
+        },
+        {
+            key: 'edge_straightness_percent',
+            label: 'Edge straightness',
+            description: `Passes between ${percentRange(ranges.edgeStraightness)}`,
+            hint: 'Observed, %',
+            pass: percentRange(ranges.edgeStraightness),
+            type: 'number',
+            step: '0.01',
+            numeric: true,
+            suffix: '%',
+            width: 'w-24',
+            invalid: checks.edgeStraightness === false,
+            error: error('edge_straightness_percent'),
+        },
+        {
+            key: 'squareness_percent',
+            label: 'Squareness',
+            description: `Passes between ${percentRange(ranges.squareness)}`,
+            hint: 'Observed, %',
+            pass: percentRange(ranges.squareness),
+            type: 'number',
+            step: '0.01',
+            numeric: true,
+            suffix: '%',
+            width: 'w-24',
+            invalid: checks.squareness === false,
+            error: error('squareness_percent'),
+        },
+        {
+            key: 'workmanship',
+            label: 'Workmanship',
+            description: 'Confirmed by eye, not measured.',
+            hint: 'Confirmed, not measured',
+            width: 'w-28',
+            error: error('workmanship'),
+        },
+        {
+            key: 'remark',
+            label: 'Remark',
+            description: 'How many sheets of this size were sampled.',
+            hint: 'Sheets sampled',
+            width: 'w-40',
+            error: error('remark'),
+        },
+        ...(hasTolerances.value
+            ? [
+                  {
+                      key: 'result',
+                      label: 'Result',
+                      description: 'Passed when every measurement is in range.',
+                      hint: 'Passed when all in range',
+                      control: 'badge',
+                      passed: rowPassed(row),
+                  },
+              ]
+            : []),
+    ];
+};
+
+// Stacked, a sheet size is a group of its own, so its label heads the group
+// rather than sitting in a field.
+const groups = computed(() =>
+    model.value.map((row, index) => ({
+        key: row.dimension_id,
+        title: sizeFor(row)?.label ?? 'Sheet size',
+        description: `${sizeFor(row)?.quantity ?? 0} sheets sold`,
+        record: row,
+        fields: fieldsFor(row, index, { includeSize: false }),
+    })),
+);
+
+const lines = computed(() =>
+    model.value.map((row, index) => ({
+        key: row.dimension_id,
+        record: row,
+        groups: [{ key: row.dimension_id, fields: fieldsFor(row, index) }],
+        class: hasTolerances.value
+            ? rowPassed(row)
+                ? 'bg-green-500/10'
+                : 'bg-red-500/10'
+            : '',
+    })),
+);
+
+const { layout } = useReportLayout();
 </script>
 
 <template>
-    <div class="space-y-6">
-        <div class="overflow-x-auto rounded-xl border border-border bg-card">
-            <table class="w-full border-collapse text-sm">
-                <thead>
-                    <tr
-                        class="divide-x divide-border border-b border-border bg-muted/50 text-left align-top"
-                    >
-                        <th
-                            v-for="column in columns"
-                            :key="column.key"
-                            class="px-3 py-2 font-medium"
-                        >
-                            <span
-                                class="block whitespace-nowrap text-foreground"
-                            >
-                                {{ column.label }}
-                            </span>
-                            <span
-                                class="block text-xs font-normal text-muted-foreground"
-                            >
-                                {{ column.hint }}
-                            </span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="(row, index) in http.rows"
-                        :key="row.dimension_id"
-                        class="divide-x divide-border border-b border-border align-top last:border-b-0"
-                    >
-                        <td class="p-2">
-                            <Input v-model="row.date" type="date" />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors[`rows.${index}.date`]"
-                            />
-                        </td>
-                        <td class="p-2 whitespace-nowrap">
-                            <span class="font-medium">
-                                {{ sizes[index]?.label }}
-                            </span>
-                            <span class="block text-xs text-muted-foreground">
-                                {{ sizes[index]?.quantity }} sheets sold
-                            </span>
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.length_observed"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                :aria-label="`Observed length for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[`rows.${index}.length_observed`]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.width_observed"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                :aria-label="`Observed width for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[`rows.${index}.width_observed`]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <div class="flex items-center gap-1">
-                                <Input
-                                    v-model="row.thickness_observed_min"
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    class="w-20 text-right"
-                                    :aria-label="`Minimum observed thickness for line ${index + 1}`"
-                                />
-                                <span class="text-muted-foreground">–</span>
-                                <Input
-                                    v-model="row.thickness_observed_max"
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    class="w-20 text-right"
-                                    :aria-label="`Maximum observed thickness for line ${index + 1}`"
-                                />
-                            </div>
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[
-                                        `rows.${index}.thickness_observed_min`
-                                    ] ??
-                                    http.errors[
-                                        `rows.${index}.thickness_observed_max`
-                                    ]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.edge_straightness"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                :aria-label="`Edge straightness for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[
-                                        `rows.${index}.edge_straightness`
-                                    ]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.squareness"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                :aria-label="`Squareness for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[`rows.${index}.squareness`]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.workmanship"
-                                class="w-28"
-                                :aria-label="`Workmanship for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="
-                                    http.errors[`rows.${index}.workmanship`]
-                                "
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="row.remark"
-                                class="w-40"
-                                :aria-label="`Remark for line ${index + 1}`"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors[`rows.${index}.remark`]"
-                            />
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <div class="space-y-4">
+        <p
+            v-if="model.length === 0"
+            class="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground"
+        >
+            Add the invoice line items first — each sheet size sold is measured
+            here.
+        </p>
 
-        <InputError :message="http.errors.rows" />
-
-        <div class="flex items-center gap-3">
-            <Button :disabled="http.processing" @click="submit">
-                {{ http.processing ? 'Saving...' : 'Save report' }}
-            </Button>
-            <span
-                v-if="saved && !http.isDirty"
-                class="flex items-center gap-1.5 text-sm text-muted-foreground"
+        <template v-else>
+            <p
+                v-if="!hasTolerances"
+                class="rounded-xl border border-dashed border-border bg-muted/40 p-4 text-sm text-muted-foreground"
             >
-                <CheckCircle2 class="size-4 text-green-600" />
-                Saved
-            </span>
-        </div>
+                The standard on this license has no tolerance table recorded, so
+                no pass ranges are shown. The measurements below are the nominal
+                sizes and can be typed over.
+            </p>
+
+            <ReportStack v-if="layout === 'stack'" :groups="groups" />
+
+            <ReportTable v-else :lines="lines" />
+        </template>
+
+        <InputError :message="errors.dimension_rows" />
     </div>
 </template>

@@ -1,9 +1,12 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash } from '@lucide/vue';
+import { ref } from 'vue';
 import OrganisationController from '@/actions/App/Http/Controllers/Admin/OrganisationController';
 import AppDataTable from '@/components/AppDataTable.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Heading from '@/components/Heading.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import { Button } from '@/components/ui/button';
 
 defineProps({
@@ -22,14 +25,17 @@ const columns = [
 
 const formatDate = (date) => new Date(date).toLocaleDateString();
 
-const destroyOrganisation = (organisation) => {
-    if (
-        window.confirm(
-            `Delete organisation "${organisation.name}"? Its companies and licenses will also be deleted.`,
-        )
-    ) {
-        router.delete(OrganisationController.destroy.url(organisation.id));
+// The organisation awaiting delete confirmation; null closes the dialog.
+const organisationToDelete = ref(null);
+
+const confirmDelete = (organisation) => {
+    organisationToDelete.value = null;
+
+    if (!organisation) {
+        return;
     }
+
+    router.delete(OrganisationController.destroy.url(organisation.id));
 };
 </script>
 
@@ -62,8 +68,9 @@ const destroyOrganisation = (organisation) => {
             <template #cell-name="{ row }">
                 <Link
                     :href="OrganisationController.show(row.id)"
-                    class="font-semibold text-primary hover:underline"
+                    class="flex items-center gap-2 font-semibold text-primary hover:underline"
                 >
+                    <LetterChip :name="row.name" :color="row.color" />
                     {{ row.name }}
                 </Link>
             </template>
@@ -89,12 +96,27 @@ const destroyOrganisation = (organisation) => {
                         size="icon-sm"
                         class="text-destructive hover:text-destructive"
                         :aria-label="`Delete ${row.name}`"
-                        @click="destroyOrganisation(row)"
+                        @click="organisationToDelete = row"
                     >
                         <Trash />
                     </Button>
                 </div>
             </template>
         </AppDataTable>
+
+        <ConfirmDialog
+            :open="organisationToDelete !== null"
+            title="Delete organisation?"
+            :description="
+                organisationToDelete
+                    ? `“${organisationToDelete.name}” will be removed, along with its companies and licenses. This cannot be undone.`
+                    : ''
+            "
+            confirm-label="Delete"
+            destructive
+            :payload="organisationToDelete"
+            @update:open="(open) => !open && (organisationToDelete = null)"
+            @confirm="confirmDelete"
+        />
     </div>
 </template>

@@ -34,7 +34,7 @@ final class SupplierController
             ->map(fn (Supplier $supplier): array => $getTableData->handle($supplier, 'Company', null, null));
 
         return Inertia::render('company/suppliers/Index', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'suppliers' => $organisationSuppliers->concat($companySuppliers)->all(),
         ]);
     }

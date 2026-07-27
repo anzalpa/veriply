@@ -31,7 +31,7 @@ function createSpeciesQualityController(): array
     return [$qualityController, $company];
 }
 
-it('lists the core and face veneer species in separate ordered lists', function () {
+it('lists only the core veneer species, in usage order', function () {
     [$qualityController, $company] = createSpeciesQualityController();
 
     Species::factory()->for($company)->create(['name' => 'Gurjan', 'position' => 2]);
@@ -43,12 +43,35 @@ it('lists the core and face veneer species in separate ordered lists', function 
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('qc/species/Index')
-            ->has('coreVeneerSpecies', 2)
-            ->where('coreVeneerSpecies.0.name', 'Rubberwood')
-            ->where('coreVeneerSpecies.1.name', 'Gurjan')
-            ->has('faceVeneerSpecies', 1)
-            ->where('faceVeneerSpecies.0.name', 'Teak'));
+            ->where('activeType', 'core_veneer')
+            ->has('species', 2)
+            ->where('species.0.name', 'Rubberwood')
+            ->where('species.1.name', 'Gurjan'));
 });
+
+it('lists only the face veneer species when that list is asked for', function () {
+    [$qualityController, $company] = createSpeciesQualityController();
+
+    Species::factory()->for($company)->create(['name' => 'Rubberwood', 'position' => 1]);
+    Species::factory()->for($company)->faceVeneer()->create(['name' => 'Teak', 'position' => 1]);
+
+    $this->actingAs($qualityController)
+        ->get(route('qc.companies.species.index', ['company' => $company, 'type' => 'face_veneer']))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('activeType', 'face_veneer')
+            ->has('species', 1)
+            ->where('species.0.name', 'Teak'));
+});
+
+it('opens on the core veneer list when no type is named or the type is unknown', function (?string $type) {
+    [$qualityController, $company] = createSpeciesQualityController();
+
+    $this->actingAs($qualityController)
+        ->get(route('qc.companies.species.index', array_filter(['company' => $company->id, 'type' => $type])))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('activeType', 'core_veneer'));
+})->with([null, 'nonsense']);
 
 it('adds a species at the bottom of its type list', function () {
     [$qualityController, $company] = createSpeciesQualityController();
@@ -60,7 +83,7 @@ it('adds a species at the bottom of its type list', function () {
             'name' => 'Gurjan',
             'type' => SpeciesType::CoreVeneer->value,
         ])
-        ->assertRedirect(route('qc.companies.species.index', $company))
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'core_veneer']))
         ->assertToast('Species added.');
 
     $species = Species::where('name', 'Gurjan')->firstOrFail();
@@ -79,7 +102,7 @@ it('adds a face veneer species independently of the core veneer list', function 
             'name' => 'Teak',
             'type' => SpeciesType::FaceVeneer->value,
         ])
-        ->assertRedirect(route('qc.companies.species.index', $company));
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'face_veneer']));
 
     $species = Species::where('name', 'Teak')->firstOrFail();
     expect($species->type)->toBe(SpeciesType::FaceVeneer)
@@ -119,7 +142,7 @@ it('allows the same species name across different types', function () {
             'name' => 'Gurjan',
             'type' => SpeciesType::FaceVeneer->value,
         ])
-        ->assertRedirect(route('qc.companies.species.index', $company));
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'face_veneer']));
 
     expect(Species::where('name', 'Gurjan')->count())->toBe(2);
 });
@@ -131,7 +154,7 @@ it('renames a species', function () {
 
     $this->actingAs($qualityController)
         ->put(route('qc.companies.species.update', [$company, $species]), ['name' => 'Gurjan Hardwood'])
-        ->assertRedirect(route('qc.companies.species.index', $company));
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'core_veneer']));
 
     expect($species->refresh()->name)->toBe('Gurjan Hardwood');
 });
@@ -143,7 +166,7 @@ it('removes a species', function () {
 
     $this->actingAs($qualityController)
         ->delete(route('qc.companies.species.destroy', [$company, $species]))
-        ->assertRedirect(route('qc.companies.species.index', $company));
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'core_veneer']));
 
     expect(Species::find($species->id))->toBeNull();
 });
@@ -159,7 +182,7 @@ it('persists the drag-and-drop order', function () {
         ->put(route('qc.companies.species.reorder', $company), [
             'ids' => [$third->id, $first->id, $second->id],
         ])
-        ->assertRedirect(route('qc.companies.species.index', $company));
+        ->assertRedirect(route('qc.companies.species.index', ['company' => $company, 'type' => 'core_veneer']));
 
     expect($third->refresh()->position)->toBe(1)
         ->and($first->refresh()->position)->toBe(2)

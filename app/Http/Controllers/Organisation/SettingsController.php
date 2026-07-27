@@ -24,7 +24,7 @@ final class SettingsController
         Gate::authorize('view', $organisation);
 
         return Inertia::render('organisation/settings/General', [
-            'organisation' => $organisation->only(['id', 'name', 'created_at', 'updated_at']),
+            'organisation' => $organisation->only(['id', 'name', 'color', 'created_at', 'updated_at']),
         ]);
     }
 

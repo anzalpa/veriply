@@ -43,8 +43,8 @@ final class StoreDimensionReportRequest extends FormRequest
             'rows.*.thickness_observed_min' => ['required', 'numeric', 'min:0', 'max:1000'],
             // The range has to read low to high, the way it is printed.
             'rows.*.thickness_observed_max' => ['required', 'numeric', 'min:0', 'max:1000', 'gte:rows.*.thickness_observed_min'],
-            'rows.*.edge_straightness' => ['required', 'numeric', 'min:0', 'max:1000'],
-            'rows.*.squareness' => ['required', 'numeric', 'min:0', 'max:1000'],
+            'rows.*.edge_straightness_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'rows.*.squareness_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'rows.*.workmanship' => ['required', 'string', 'max:255'],
             'rows.*.remark' => ['required', 'string', 'max:255'],
         ];
@@ -55,12 +55,12 @@ final class StoreDimensionReportRequest extends FormRequest
      *
      * @return array{
      *     invoice_id: int,
-     *     rows: list<array{dimension_id: int, date: string, length_observed: float, width_observed: float, thickness_observed_min: float, thickness_observed_max: float, edge_straightness: float, squareness: float, workmanship: string, remark: string}>,
+     *     rows: list<array{dimension_id: int, date: string, length_observed: float, width_observed: float, thickness_observed_min: float, thickness_observed_max: float, edge_straightness_percent: float, squareness_percent: float, workmanship: string, remark: string}>,
      * }
      */
     public function payload(): array
     {
-        /** @var array{invoice_id: int|string, rows: list<array{dimension_id: int|string, date: string, length_observed: float|int|string, width_observed: float|int|string, thickness_observed_min: float|int|string, thickness_observed_max: float|int|string, edge_straightness: float|int|string, squareness: float|int|string, workmanship: string, remark: string}>} $data */
+        /** @var array{invoice_id: int|string, rows: list<array{dimension_id: int|string, date: string, length_observed: float|int|string, width_observed: float|int|string, thickness_observed_min: float|int|string, thickness_observed_max: float|int|string, edge_straightness_percent: float|int|string, squareness_percent: float|int|string, workmanship: string, remark: string}>} $data */
         $data = $this->validated();
 
         return [
@@ -72,8 +72,8 @@ final class StoreDimensionReportRequest extends FormRequest
                 'width_observed' => (float) $row['width_observed'],
                 'thickness_observed_min' => (float) $row['thickness_observed_min'],
                 'thickness_observed_max' => (float) $row['thickness_observed_max'],
-                'edge_straightness' => (float) $row['edge_straightness'],
-                'squareness' => (float) $row['squareness'],
+                'edge_straightness_percent' => (float) $row['edge_straightness_percent'],
+                'squareness_percent' => (float) $row['squareness_percent'],
                 'workmanship' => $row['workmanship'],
                 'remark' => $row['remark'],
             ], $data['rows']),
@@ -95,8 +95,8 @@ final class StoreDimensionReportRequest extends FormRequest
             'rows.*.width_observed' => 'width',
             'rows.*.thickness_observed_min' => 'minimum thickness',
             'rows.*.thickness_observed_max' => 'maximum thickness',
-            'rows.*.edge_straightness' => 'edge straightness',
-            'rows.*.squareness' => 'squareness',
+            'rows.*.edge_straightness_percent' => 'edge straightness',
+            'rows.*.squareness_percent' => 'squareness',
         ];
     }
 }

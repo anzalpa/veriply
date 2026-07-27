@@ -2,6 +2,7 @@
 import { Head, setLayoutProps } from '@inertiajs/vue3';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import CopyButton from '@/components/CopyButton.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { dashboard } from '@/routes';
@@ -33,11 +34,13 @@ setLayoutProps({
     contextCompany: {
         name: props.company.name,
         href: licensesIndex.url(props.company.id),
+        color: props.company.color,
     },
     contextCompanies: props.companies.map((company) => ({
         id: company.id,
         name: company.name,
         href: licensesIndex.url(company.id),
+        color: company.color,
     })),
     // The license switcher shows the Indian Standard rather than the CML number.
     contextLicense: {
@@ -46,6 +49,7 @@ setLayoutProps({
             company: props.company.id,
             license: props.license.id,
         }),
+        color: props.license.color,
     },
     contextLicenses: props.licenses.map((license) => ({
         id: license.id,
@@ -54,6 +58,7 @@ setLayoutProps({
             company: props.company.id,
             license: license.id,
         }),
+        color: license.color,
     })),
 });
 
@@ -80,10 +85,15 @@ const formatDate = (date) =>
     <div class="space-y-6">
         <Breadcrumbs :breadcrumbs="breadcrumbs" class="pb-2" />
 
-        <Heading
-            :title="license.standard"
-            :description="license.standard_name"
-        />
+        <Heading :title="license.standard" :description="license.standard_name">
+            <template #prefix>
+                <LetterChip
+                    :name="license.standard"
+                    :color="license.color"
+                    size="md"
+                />
+            </template>
+        </Heading>
 
         <div class="rounded-xl border border-border bg-card p-6">
             <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">

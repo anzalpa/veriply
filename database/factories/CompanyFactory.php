@@ -23,6 +23,7 @@ final class CompanyFactory extends Factory
         return [
             'organisation_id' => Organisation::factory(),
             'name' => fake()->company(),
+            'color' => null,
             'working_days' => [1, 2, 3, 4, 5, 6],
         ];
     }

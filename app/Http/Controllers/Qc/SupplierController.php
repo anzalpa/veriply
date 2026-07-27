@@ -29,7 +29,7 @@ final class SupplierController
         Gate::authorize('view', $company);
 
         return Inertia::render('qc/suppliers/Index', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'suppliers' => $this->suppliersFor($company, $getTableData),
             'createUrl' => route('qc.companies.suppliers.create', $company),
         ]);
@@ -43,7 +43,7 @@ final class SupplierController
         Gate::authorize('view', $company);
 
         return Inertia::render('qc/suppliers/Create', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'supplierTypes' => $this->supplierTypeOptions(),
         ]);
     }
@@ -71,7 +71,7 @@ final class SupplierController
         $this->authorizeCompanySupplier($company, $supplier);
 
         return Inertia::render('qc/suppliers/Edit', [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'supplier' => $getFormData->handle($supplier),
             'supplierTypes' => $this->supplierTypeOptions(),
         ]);

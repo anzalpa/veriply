@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['company_id', 'license_id', 'consignee_id', 'date', 'invoice_no', 'quantity', 'square_meter', 'amount', 'tax', 'grand_total', 'path'])]
 final class Invoice extends Model
@@ -55,6 +56,57 @@ final class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);
+    }
+
+    /**
+     * The production report recorded against this invoice.
+     *
+     * @return HasOne<ProductionReport, $this>
+     */
+    public function productionReport(): HasOne
+    {
+        return $this->hasOne(ProductionReport::class);
+    }
+
+    /**
+     * The core veneer report recorded against this invoice.
+     *
+     * @return HasOne<CoreVeneerReport, $this>
+     */
+    public function coreVeneerReport(): HasOne
+    {
+        return $this->hasOne(CoreVeneerReport::class);
+    }
+
+    /**
+     * The face veneer report recorded against this invoice.
+     *
+     * @return HasOne<FaceVeneerReport, $this>
+     */
+    public function faceVeneerReport(): HasOne
+    {
+        return $this->hasOne(FaceVeneerReport::class);
+    }
+
+    /**
+     * The static bending report recorded against this invoice.
+     *
+     * @return HasOne<StaticBendingReport, $this>
+     */
+    public function staticBendingReport(): HasOne
+    {
+        return $this->hasOne(StaticBendingReport::class);
+    }
+
+    /**
+     * The dimension reports recorded against this invoice, one per sheet
+     * size sold on it.
+     *
+     * @return HasMany<DimensionReport, $this>
+     */
+    public function dimensionReports(): HasMany
+    {
+        return $this->hasMany(DimensionReport::class);
     }
 
     /**

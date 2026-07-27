@@ -12,11 +12,10 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from '@/components/ui/empty';
-import SettingsLayout from '@/layouts/SettingsLayout.vue';
 import { dashboard } from '@/routes';
 import { update as qcLicenseUpdate } from '@/routes/qc/licenses';
 
-const props = defineProps({
+defineProps({
     license: {
         type: Object,
         default: null,
@@ -39,46 +38,44 @@ const props = defineProps({
 <template>
     <Head title="Settings - General" />
 
-    <SettingsLayout>
-        <div class="space-y-6">
-            <Heading
-                title="License"
-                description="Maintain the details of the license assigned to you."
-            />
+    <div class="space-y-6">
+        <Heading
+            title="License"
+            description="Maintain the details of the license assigned to you."
+        />
 
-            <LicenseForm
-                v-if="license"
-                :standards="standards"
-                :scales="scales"
-                :bending-classes="bendingClasses"
-                :license="license"
-                :action="qcLicenseUpdate.url(license.id)"
-                method="put"
-                submit-label="Save changes"
-                processing-label="Saving..."
-                :cancel-href="dashboard().url"
-            />
+        <LicenseForm
+            v-if="license"
+            :standards="standards"
+            :scales="scales"
+            :bending-classes="bendingClasses"
+            :license="license"
+            :action="qcLicenseUpdate.url(license.id)"
+            method="put"
+            submit-label="Save changes"
+            processing-label="Saving..."
+            :cancel-href="dashboard().url"
+        />
 
-            <Empty
-                v-else
-                class="rounded-[14px] border border-dashed border-border bg-muted/40"
-            >
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <KeyRound />
-                    </EmptyMedia>
-                    <EmptyTitle>No license assigned</EmptyTitle>
-                    <EmptyDescription>
-                        License settings become available once a license is
-                        assigned to you.
-                    </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                    <Button variant="outline" as-child>
-                        <Link :href="dashboard()">Back to dashboard</Link>
-                    </Button>
-                </EmptyContent>
-            </Empty>
-        </div>
-    </SettingsLayout>
+        <Empty
+            v-else
+            class="rounded-[14px] border border-dashed border-border bg-muted/40"
+        >
+            <EmptyHeader>
+                <EmptyMedia variant="icon">
+                    <KeyRound />
+                </EmptyMedia>
+                <EmptyTitle>No license assigned</EmptyTitle>
+                <EmptyDescription>
+                    License settings become available once a license is assigned
+                    to you.
+                </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+                <Button variant="outline" as-child>
+                    <Link :href="dashboard()">Back to dashboard</Link>
+                </Button>
+            </EmptyContent>
+        </Empty>
+    </div>
 </template>

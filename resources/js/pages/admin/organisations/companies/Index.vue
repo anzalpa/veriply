@@ -6,6 +6,7 @@ import OrganisationController from '@/actions/App/Http/Controllers/Admin/Organis
 import AppDataTable from '@/components/AppDataTable.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import Heading from '@/components/Heading.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import { Button } from '@/components/ui/button';
 import OrganisationLayout from '@/layouts/OrganisationLayout.vue';
 
@@ -77,7 +78,10 @@ const formatDate = (date) => new Date(date).toLocaleDateString();
                 empty-message="No companies yet. Create the first one to get started."
             >
                 <template #cell-name="{ row }">
-                    <span class="font-semibold">{{ row.name }}</span>
+                    <span class="flex items-center gap-2 font-semibold">
+                        <LetterChip :name="row.name" :color="row.color" />
+                        {{ row.name }}
+                    </span>
                 </template>
 
                 <template #cell-created_at="{ row }">

@@ -1,9 +1,7 @@
 <script setup>
-import { useHttp } from '@inertiajs/vue3';
 import { IndianRupee, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import FormCombobox from '@/components/form/FormCombobox.vue';
-import InfoBanner from '@/components/form/InfoBanner.vue';
 import InputError from '@/components/InputError.vue';
 import ConsigneeSheet from '@/components/qc/book-keep/ConsigneeSheet.vue';
 import { Button } from '@/components/ui/button';
@@ -16,29 +14,23 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { store as invoiceStore } from '@/routes/qc/book-keep/invoices';
+
+// The invoice being built, owned by the book keep page so it survives
+// moving between steps and is saved with the reports at the end.
+const model = defineModel({ type: Object, required: true });
 
 const props = defineProps({
-    // The next sequential invoice number suggested from the license
-    // pattern; null when the license has no pattern set.
-    nextInvoiceNumber: { type: String, default: null },
+    // Validation messages from the final save, keyed "invoice.<field>".
+    errors: { type: Object, default: () => ({}) },
     consignees: { type: Array, default: () => [] },
     dimensions: { type: Array, default: () => [] },
     countries: { type: Array, default: () => [] },
     states: { type: Array, default: () => [] },
     districts: { type: Array, default: () => [] },
-    // The values read from an uploaded invoice PDF, or null when the
-    // invoice is being typed in from scratch.
-    initial: { type: Object, default: null },
     // The consignee named on the uploaded PDF, used to prefill the new
     // consignee sheet when no existing consignee matched it.
     consigneeDraft: { type: Object, default: null },
-    // Names the uploaded PDF waiting on the server, so it can be kept
-    // with the invoice once this form is saved.
-    upload: { type: String, default: null },
 });
-
-const emit = defineEmits(['saved']);
 
 const emptyItem = () => ({
     dimension_id: '',
@@ -47,44 +39,13 @@ const emptyItem = () => ({
     rate: '',
 });
 
-// A line read from the PDF: its figures are the ones printed on the
-// invoice, so they stand until edited.
-const parsedItem = (item) => ({
-    dimension_id: item.dimension_id === null ? '' : String(item.dimension_id),
-    quantity: String(item.quantity),
-    square_meter: String(item.square_meter),
-    rate: String(item.rate),
-});
+const error = (field) => props.errors[`invoice.${field}`];
 
 // Per line, whether its square meter is a figure of its own — read from
 // the invoice or typed in — and so must not be recalculated from the
 // dimension and quantity. Kept alongside the lines rather than inside
 // them so this form-only state is never submitted.
-const keepsSquareMeter = ref(
-    props.initial
-        ? props.initial.items.map(() => true)
-        : Array.from({ length: 8 }, () => false),
-);
-
-const http = useHttp({
-    consignee_id:
-        props.initial?.consignee_id == null
-            ? ''
-            : String(props.initial.consignee_id),
-    date: props.initial?.date ?? '',
-    // Pre-filled from the PDF, or with the next number from the license
-    // pattern; editable either way.
-    invoice_no: props.initial?.invoice_no ?? props.nextInvoiceNumber ?? '',
-    tax: props.initial?.tax ?? '',
-    // Start with eight blank lines so common invoices need no extra clicks.
-    items: props.initial
-        ? props.initial.items.map(parsedItem)
-        : Array.from({ length: 8 }, emptyItem),
-    // A name rather than the file itself: sending the PDF here would make
-    // the request multipart, and the line items do not survive that
-    // encoding (every field becomes an item of its own).
-    upload: props.upload,
-});
+const keepsSquareMeter = ref(model.value.items.map(() => false));
 
 // Locally managed so a consignee created in the sheet appears immediately.
 const consigneeOptions = ref(
@@ -99,7 +60,7 @@ const isConsigneeSheetOpen = ref(false);
 // The invoice named a consignee that is not on record yet, so the user
 // has to pick one or create it from the parsed details.
 const isConsigneeUnmatched = computed(
-    () => props.consigneeDraft !== null && http.consignee_id === '',
+    () => props.consigneeDraft !== null && model.value.consignee_id === '',
 );
 
 const onConsigneeCreated = (consignee) => {
@@ -107,7 +68,7 @@ const onConsigneeCreated = (consignee) => {
         value: String(consignee.id),
         label: consignee.name,
     });
-    http.consignee_id = String(consignee.id);
+    model.value.consignee_id = String(consignee.id);
 };
 
 // Sizes are labelled the way invoices print them: thickness in mm and
@@ -153,35 +114,49 @@ const itemAmount = (item) =>
     ) / 100;
 
 const taxableAmount = computed(() =>
-    http.items.reduce((sum, item) => sum + itemAmount(item), 0),
+    model.value.items.reduce((sum, item) => sum + itemAmount(item), 0),
 );
 
 // The GST slabs used in India. The chosen rate fills the tax field,
 // which stays editable for rounded or odd invoices.
 const taxRates = ['0', '5', '12', '18', '28'];
 
-// The slab the tax on an uploaded invoice was charged at, so the picker
-// shows what the PDF actually says. Invoices that do not sit on a slab
-// fall back to the default without touching the parsed tax.
-const parsedTaxRate = () => {
-    const amount = Number(props.initial.amount) || 0;
+// The slab an uploaded invoice's tax was charged at, so the picker shows
+// what the PDF actually says. Invoices that do not sit on a slab fall
+// back to the default without touching the parsed tax.
+const matchedTaxRate = () => {
+    const amount = taxableAmount.value;
     const rate =
-        amount > 0 ? (Number(props.initial.tax) / amount) * 100 : Number.NaN;
+        amount > 0 ? (Number(model.value.tax) / amount) * 100 : Number.NaN;
 
     return taxRates.find((slab) => Math.abs(rate - Number(slab)) < 0.5) ?? '18';
 };
 
-const taxRate = ref(props.initial ? parsedTaxRate() : '18');
+const taxRate = ref('18');
 
-// The tax read from the PDF is the invoice's own figure, so it holds
-// until the user picks a different slab.
-const isTaxOverridden = ref(props.initial !== null);
+// The tax read from a PDF is the invoice's own figure, so it holds until
+// the user picks a different slab.
+const isTaxOverridden = ref(false);
+
+/**
+ * Reading a PDF replaces the whole line item array, which is the moment
+ * the form-only state has to catch up: every parsed figure stands as
+ * printed, including the square meters and the tax.
+ */
+watch(
+    () => model.value.items,
+    (items) => {
+        keepsSquareMeter.value = items.map(() => true);
+        isTaxOverridden.value = true;
+        taxRate.value = matchedTaxRate();
+    },
+);
 
 watch(
     [taxableAmount, taxRate],
     () => {
         if (!isTaxOverridden.value) {
-            http.tax = (
+            model.value.tax = (
                 Math.round(taxableAmount.value * Number(taxRate.value)) / 100
             ).toFixed(2);
         }
@@ -197,11 +172,13 @@ const onTaxRateChange = (value) => {
 // The grand total rounded to the nearest rupee, with the round-off
 // adjustment that produced it (positive when rounded up).
 const grandTotal = computed(() =>
-    Math.round(taxableAmount.value + (Number(http.tax) || 0)),
+    Math.round(taxableAmount.value + (Number(model.value.tax) || 0)),
 );
 
 const roundOff = computed(
-    () => grandTotal.value - (taxableAmount.value + (Number(http.tax) || 0)),
+    () =>
+        grandTotal.value -
+        (taxableAmount.value + (Number(model.value.tax) || 0)),
 );
 
 const formatAmount = (value) =>
@@ -211,12 +188,12 @@ const formatAmount = (value) =>
     });
 
 const addItem = () => {
-    http.items.push(emptyItem());
+    model.value.items.push(emptyItem());
     keepsSquareMeter.value.push(false);
 };
 
 const removeItem = (index) => {
-    http.items.splice(index, 1);
+    model.value.items.splice(index, 1);
     keepsSquareMeter.value.splice(index, 1);
 };
 
@@ -227,51 +204,10 @@ const noSpinner =
 // Cell inputs blend into the grid so the table reads like a spreadsheet:
 // no border or focus ring of their own, and no number spinners.
 const cellInputClass = `h-10 w-full rounded-none border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-none ${noSpinner}`;
-
-const submit = () => {
-    // Drop rows left completely blank so the eight default lines don't each
-    // trigger a validation error; keep one row to edit if all are empty.
-    const filledIndexes = http.items
-        .map((item, index) => ({ item, index }))
-        .filter(
-            ({ item }) =>
-                item.dimension_id ||
-                item.quantity ||
-                item.square_meter ||
-                item.rate,
-        );
-
-    http.items =
-        filledIndexes.length > 0
-            ? filledIndexes.map(({ item }) => item)
-            : [emptyItem()];
-    keepsSquareMeter.value =
-        filledIndexes.length > 0
-            ? filledIndexes.map(({ index }) => keepsSquareMeter.value[index])
-            : [false];
-
-    http.post(invoiceStore.url(), {
-        onSuccess: (data) => {
-            emit('saved', data.invoice);
-        },
-    });
-};
 </script>
 
 <template>
-    <form novalidate class="space-y-6" @submit.prevent="submit">
-        <!-- A saved invoice that came back rejected: the individual fields
-             carry their own messages, but line item errors are easy to miss
-             in the grid, so the reasons are listed here too. -->
-        <InfoBanner v-if="http.hasErrors" variant="error">
-            The invoice could not be saved.
-            <ul class="mt-1 list-inside list-disc">
-                <li v-for="(message, field) in http.errors" :key="field">
-                    {{ message }}
-                </li>
-            </ul>
-        </InfoBanner>
-
+    <div class="space-y-6">
         <!-- Invoice header: date, consignee and invoice number. -->
         <div
             class="grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[12rem_1fr_14rem]"
@@ -280,11 +216,10 @@ const submit = () => {
                 <Label for="manual-invoice-date">Date</Label>
                 <Input
                     id="manual-invoice-date"
-                    v-model="http.date"
+                    v-model="model.date"
                     type="date"
-                    required
                 />
-                <InputError :message="http.errors.date" />
+                <InputError :message="error('date')" />
             </div>
 
             <div class="space-y-2">
@@ -292,7 +227,7 @@ const submit = () => {
                 <div class="flex items-start gap-2">
                     <div class="min-w-0 flex-1">
                         <FormCombobox
-                            v-model="http.consignee_id"
+                            v-model="model.consignee_id"
                             :options="consigneeOptions"
                             placeholder="Select consignee"
                             search-placeholder="Search consignees..."
@@ -318,18 +253,17 @@ const submit = () => {
                     matching consignee, or add it with the
                     <span class="font-medium text-foreground">+</span> button.
                 </p>
-                <InputError :message="http.errors.consignee_id" />
+                <InputError :message="error('consignee_id')" />
             </div>
 
             <div class="space-y-2">
                 <Label for="manual-invoice-no">Invoice number</Label>
                 <Input
                     id="manual-invoice-no"
-                    v-model="http.invoice_no"
+                    v-model="model.invoice_no"
                     type="text"
-                    required
                 />
-                <InputError :message="http.errors.invoice_no" />
+                <InputError :message="error('invoice_no')" />
             </div>
         </div>
 
@@ -350,7 +284,7 @@ const submit = () => {
                 </thead>
                 <tbody>
                     <tr
-                        v-for="(item, index) in http.items"
+                        v-for="(item, index) in model.items"
                         :key="index"
                         class="divide-x divide-border border-b border-border last:border-b-0"
                     >
@@ -372,9 +306,7 @@ const submit = () => {
                             />
                             <InputError
                                 class="px-3 pb-2"
-                                :message="
-                                    http.errors[`items.${index}.dimension_id`]
-                                "
+                                :message="error(`items.${index}.dimension_id`)"
                             />
                         </td>
                         <td class="p-0 align-top">
@@ -395,9 +327,7 @@ const submit = () => {
                             />
                             <InputError
                                 class="px-3 pb-2"
-                                :message="
-                                    http.errors[`items.${index}.quantity`]
-                                "
+                                :message="error(`items.${index}.quantity`)"
                             />
                         </td>
                         <td class="p-0 align-top">
@@ -413,9 +343,7 @@ const submit = () => {
                             />
                             <InputError
                                 class="px-3 pb-2"
-                                :message="
-                                    http.errors[`items.${index}.square_meter`]
-                                "
+                                :message="error(`items.${index}.square_meter`)"
                             />
                         </td>
                         <td class="p-0 align-top">
@@ -430,7 +358,7 @@ const submit = () => {
                             />
                             <InputError
                                 class="px-3 pb-2"
-                                :message="http.errors[`items.${index}.rate`]"
+                                :message="error(`items.${index}.rate`)"
                             />
                         </td>
                         <td
@@ -444,7 +372,7 @@ const submit = () => {
                                 variant="ghost"
                                 size="icon"
                                 class="mt-0.5 rounded-none"
-                                :disabled="http.items.length === 1"
+                                :disabled="model.items.length === 1"
                                 :aria-label="`Remove line ${index + 1}`"
                                 @click="removeItem(index)"
                             >
@@ -465,7 +393,7 @@ const submit = () => {
                     <Plus class="size-4" />
                     Add line
                 </Button>
-                <InputError class="mt-1.5" :message="http.errors.items" />
+                <InputError class="mt-1.5" :message="error('items')" />
             </div>
         </div>
 
@@ -511,7 +439,7 @@ const submit = () => {
                         />
                         <Input
                             id="manual-invoice-tax"
-                            v-model="http.tax"
+                            v-model="model.tax"
                             type="number"
                             min="0"
                             step="0.01"
@@ -520,7 +448,7 @@ const submit = () => {
                         />
                     </div>
                 </div>
-                <InputError class="text-right" :message="http.errors.tax" />
+                <InputError class="text-right" :message="error('tax')" />
                 <div class="flex items-center justify-between gap-4 text-sm">
                     <span class="text-muted-foreground">Round off</span>
                     <div class="relative w-36">
@@ -545,12 +473,7 @@ const submit = () => {
             </div>
         </div>
 
-        <div class="flex items-center justify-end gap-4">
-            <InputError :message="http.errors.upload" />
-            <Button type="submit" :disabled="http.processing">
-                {{ http.processing ? 'Saving...' : 'Save invoice' }}
-            </Button>
-        </div>
+        <InputError :message="error('upload')" />
 
         <ConsigneeSheet
             v-model:open="isConsigneeSheetOpen"
@@ -560,5 +483,5 @@ const submit = () => {
             :districts="districts"
             @created="onConsigneeCreated"
         />
-    </form>
+    </div>
 </template>

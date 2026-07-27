@@ -1,15 +1,17 @@
 <script setup>
-import { useHttp } from '@inertiajs/vue3';
-import { CheckCircle2, XCircle } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
-import FormCombobox from '@/components/form/FormCombobox.vue';
-import InputError from '@/components/InputError.vue';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { store as faceVeneerStore } from '@/routes/qc/book-keep/face-veneer-reports';
+import { computed, watch } from 'vue';
+import ReportStack from '@/components/qc/book-keep/ReportStack.vue';
+import ReportTable from '@/components/qc/book-keep/ReportTable.vue';
+import { useReportLayout } from '@/composables/useReportLayout';
+import { generateReportDate } from '@/lib/reportDate';
+
+// The face veneer report being built, owned by the book keep page.
+const model = defineModel({ type: Object, required: true });
 
 const props = defineProps({
+    // Validation messages from the final save, keyed "face_veneer.<field>".
+    errors: { type: Object, default: () => ({}) },
+    // The invoice draft this report is measured against.
     invoice: { type: Object, required: true },
     workingDays: { type: Array, default: () => [] },
     suppliers: { type: Array, default: () => [] },
@@ -26,6 +28,8 @@ const PASS = {
     moistureMax: 10,
 };
 
+const error = (field) => props.errors[`face_veneer.${field}`];
+
 const supplierOptions = computed(() =>
     props.suppliers.map((supplier) => ({
         value: String(supplier.id),
@@ -40,59 +44,37 @@ const speciesOptions = computed(() =>
     })),
 );
 
-// The test date: one week before the invoice date, stepped back to the
-// nearest working day on or before it.
-const generateDate = () => {
-    const date = new Date(`${props.invoice.date}T00:00:00`);
-    date.setDate(date.getDate() - 7);
-
-    const working =
-        props.workingDays.length > 0
-            ? props.workingDays
-            : [1, 2, 3, 4, 5, 6, 7];
-
-    for (let step = 0; step < 14; step += 1) {
-        const iso = date.getDay() === 0 ? 7 : date.getDay();
-
-        if (working.includes(iso)) {
-            break;
-        }
-
-        date.setDate(date.getDate() - 1);
-    }
-
-    // Format from local parts; toISOString() would shift the day in
-    // timezones ahead of UTC.
-    const pad = (value) => String(value).padStart(2, '0');
-
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-};
-
 // A random value inside a range, generated so the report passes.
 const randomInRange = (min, max, decimals) =>
     (min + Math.random() * (max - min)).toFixed(decimals);
 
-const generatedValues = () => ({
-    invoice_id: props.invoice.id,
-    supplier_id: supplierOptions.value[0]?.value ?? '',
-    species_id: speciesOptions.value[0]?.value ?? '',
-    date: generateDate(),
-    thickness: PASS.thickness.toFixed(2),
-    thickness_observed: randomInRange(PASS.observedMin, PASS.observedMax, 2),
-    moisture_content: randomInRange(PASS.moistureMin, PASS.moistureMax, 1),
-});
+const generate = () => {
+    Object.assign(model.value, {
+        supplier_id: supplierOptions.value[0]?.value ?? '',
+        species_id: speciesOptions.value[0]?.value ?? '',
+        date: generateReportDate(props.invoice.date, props.workingDays),
+        thickness: PASS.thickness.toFixed(2),
+        thickness_observed: randomInRange(
+            PASS.observedMin,
+            PASS.observedMax,
+            2,
+        ),
+        moisture_content: randomInRange(PASS.moistureMin, PASS.moistureMax, 1),
+    });
+};
 
-const http = useHttp(generatedValues());
+if (model.value.date === '') {
+    generate();
+}
 
-const saved = ref(false);
-
-// Regenerate whenever a different invoice reaches this step.
+// The test date follows the invoice date, so a corrected invoice date
+// carries through to this report.
 watch(
-    () => props.invoice.id,
-    () => {
-        Object.assign(http, generatedValues());
-        http.clearErrors();
-        saved.value = false;
+    () => props.invoice.date,
+    (date) => {
+        if (date) {
+            model.value.date = generateReportDate(date, props.workingDays);
+        }
     },
 );
 
@@ -102,168 +84,135 @@ const inRange = (value, min, max) => {
     return number >= min && number <= max;
 };
 
-const passed = computed(
+const thicknessPassed = computed(
     () =>
-        Math.abs(Number(http.thickness) - PASS.thickness) < 0.001 &&
-        inRange(http.thickness_observed, PASS.observedMin, PASS.observedMax) &&
-        inRange(http.moisture_content, PASS.moistureMin, PASS.moistureMax),
+        Math.abs(Number(model.value.thickness) - PASS.thickness) < 0.001 &&
+        inRange(
+            model.value.thickness_observed,
+            PASS.observedMin,
+            PASS.observedMax,
+        ),
 );
 
-const columns = [
-    {
-        key: 'date',
-        label: 'Date',
-        hint: '1 week before invoice, a working day',
-    },
-    { key: 'supplier', label: 'Supplier', hint: 'Face veneer supplier' },
-    { key: 'thickness', label: 'Thickness', hint: '0.30 mm' },
-    { key: 'observed', label: 'Observed thickness', hint: '0.29 – 0.31 mm' },
-    { key: 'moisture', label: 'Moisture content', hint: '8 – 10 %' },
-    { key: 'species', label: 'Species', hint: 'Most used first' },
-    { key: 'remark', label: 'Remark', hint: 'Passed when all in range' },
-];
+const moisturePassed = computed(() =>
+    inRange(model.value.moisture_content, PASS.moistureMin, PASS.moistureMax),
+);
 
-const submit = () => {
-    http.post(faceVeneerStore.url(), {
-        onSuccess: () => {
-            saved.value = true;
-        },
-    });
-};
+const passed = computed(() => thicknessPassed.value && moisturePassed.value);
+
+const thicknessRange = `${PASS.observedMin.toFixed(2)} – ${PASS.observedMax.toFixed(2)} mm`;
+const moistureRange = `${PASS.moistureMin} – ${PASS.moistureMax} %`;
+
+/**
+ * The report as one group of fields, which the stack shows as rows and the
+ * table as columns. A field's `description` explains it in the stacked
+ * form; `hint` is the short version the table heading carries.
+ */
+const groups = computed(() => [
+    {
+        key: 'face-veneer',
+        title: 'Face veneer',
+        description: 'One report per invoice, measured on the face veneer.',
+        record: model.value,
+        fields: [
+            {
+                key: 'date',
+                label: 'Date',
+                description: 'One week before the invoice, a working day.',
+                hint: '1 week before invoice',
+                type: 'date',
+                width: 'w-40',
+                error: error('date'),
+            },
+            {
+                key: 'supplier_id',
+                label: 'Supplier',
+                description: 'Who the face veneer was bought from.',
+                hint: 'Face veneer supplier',
+                control: 'combobox',
+                options: supplierOptions.value,
+                placeholder: 'Select supplier',
+                searchPlaceholder: 'Search suppliers...',
+                emptyText: 'No suppliers — add them first.',
+                width: 'w-56',
+                error: error('supplier_id'),
+            },
+            {
+                key: 'thickness',
+                label: 'Thickness',
+                description: `The nominal thickness, ${PASS.thickness.toFixed(2)} mm.`,
+                hint: `${PASS.thickness.toFixed(2)} mm`,
+                type: 'number',
+                step: '0.01',
+                numeric: true,
+                width: 'w-24',
+                error: error('thickness'),
+            },
+            {
+                key: 'thickness_observed',
+                label: 'Observed thickness',
+                description: `Passes between ${thicknessRange}`,
+                hint: thicknessRange,
+                type: 'number',
+                step: '0.01',
+                numeric: true,
+                width: 'w-24',
+                invalid: !thicknessPassed.value,
+                error: error('thickness_observed'),
+            },
+            {
+                key: 'moisture_content',
+                label: 'Moisture content',
+                description: `Passes between ${moistureRange}`,
+                hint: moistureRange,
+                type: 'number',
+                step: '0.1',
+                numeric: true,
+                width: 'w-24',
+                invalid: !moisturePassed.value,
+                error: error('moisture_content'),
+            },
+            {
+                key: 'species_id',
+                label: 'Species',
+                description: 'The timber the veneer was peeled from.',
+                hint: 'Most used first',
+                control: 'combobox',
+                options: speciesOptions.value,
+                placeholder: 'Select species',
+                searchPlaceholder: 'Search species...',
+                emptyText: 'No species — add them first.',
+                width: 'w-56',
+                error: error('species_id'),
+            },
+            {
+                key: 'result',
+                label: 'Remark',
+                description: 'Passed when every measurement is in range.',
+                hint: 'Passed when all in range',
+                control: 'badge',
+                passed: passed.value,
+            },
+        ],
+    },
+]);
+
+const lines = computed(() => [
+    {
+        key: 'face-veneer',
+        record: model.value,
+        groups: groups.value,
+        class: passed.value ? 'bg-green-500/10' : 'bg-red-500/10',
+    },
+]);
+
+const { layout } = useReportLayout();
 </script>
 
 <template>
-    <div class="space-y-6">
-        <div class="overflow-x-auto rounded-xl border border-border bg-card">
-            <table class="w-full border-collapse text-sm">
-                <thead>
-                    <tr
-                        class="divide-x divide-border border-b border-border bg-muted/50 text-left align-top"
-                    >
-                        <th
-                            v-for="column in columns"
-                            :key="column.key"
-                            class="px-3 py-2 font-medium"
-                        >
-                            <span class="block text-foreground">
-                                {{ column.label }}
-                            </span>
-                            <span
-                                class="block text-xs font-normal text-muted-foreground"
-                            >
-                                {{ column.hint }}
-                            </span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        class="divide-x divide-border align-top transition-colors"
-                        :class="passed ? 'bg-green-500/10' : 'bg-red-500/10'"
-                    >
-                        <td class="p-2">
-                            <Input v-model="http.date" type="date" />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.date"
-                            />
-                        </td>
-                        <td class="min-w-44 p-2">
-                            <FormCombobox
-                                v-model="http.supplier_id"
-                                :options="supplierOptions"
-                                placeholder="Select supplier"
-                                search-placeholder="Search suppliers..."
-                                empty-text="No face veneer suppliers yet."
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.supplier_id"
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="http.thickness"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                aria-label="Thickness"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.thickness"
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="http.thickness_observed"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                class="w-24 text-right"
-                                aria-label="Observed thickness"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.thickness_observed"
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Input
-                                v-model="http.moisture_content"
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                class="w-24 text-right"
-                                aria-label="Moisture content"
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.moisture_content"
-                            />
-                        </td>
-                        <td class="min-w-44 p-2">
-                            <FormCombobox
-                                v-model="http.species_id"
-                                :options="speciesOptions"
-                                placeholder="Select species"
-                                search-placeholder="Search species..."
-                                empty-text="No face veneer species yet."
-                            />
-                            <InputError
-                                class="mt-1"
-                                :message="http.errors.species_id"
-                            />
-                        </td>
-                        <td class="p-2">
-                            <Badge
-                                :variant="passed ? 'default' : 'destructive'"
-                                class="gap-1"
-                            >
-                                <component
-                                    :is="passed ? CheckCircle2 : XCircle"
-                                    class="size-3"
-                                />
-                                {{ passed ? 'Passed' : 'Failed' }}
-                            </Badge>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <div class="space-y-4">
+        <ReportStack v-if="layout === 'stack'" :groups="groups" />
 
-        <div class="flex items-center gap-3">
-            <Button :disabled="http.processing" @click="submit">
-                {{ http.processing ? 'Saving...' : 'Save report' }}
-            </Button>
-            <span
-                v-if="saved && !http.isDirty"
-                class="flex items-center gap-1.5 text-sm text-muted-foreground"
-            >
-                <CheckCircle2 class="size-4 text-green-600" />
-                Saved
-            </span>
-        </div>
+        <ReportTable v-else :lines="lines" />
     </div>
 </template>

@@ -39,6 +39,9 @@ export default defineConfigWithVueTs(
         },
         rules: {
             'vue/multi-word-component-names': 'off',
+            // Confirmations and alerts go through ConfirmDialog.vue
+            // (shadcn AlertDialog), never the browser's own dialogs.
+            'no-alert': 'error',
             '@typescript-eslint/no-explicit-any': 'off',
             '@typescript-eslint/consistent-type-imports': [
                 'error',

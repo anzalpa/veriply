@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'license_id',
+    'invoice_id',
+    'dimension_id',
     'bending_class_id',
     'moe_along_average',
     'moe_along_minimum',
@@ -35,6 +37,27 @@ final class StaticBendingReport extends Model
     public function license(): BelongsTo
     {
         return $this->belongsTo(License::class);
+    }
+
+    /**
+     * The invoice this report was recorded against, or null when it was
+     * recorded straight against the license.
+     *
+     * @return BelongsTo<Invoice, $this>
+     */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+
+    /**
+     * The sheet size tested, or null when the report names none.
+     *
+     * @return BelongsTo<Dimension, $this>
+     */
+    public function dimension(): BelongsTo
+    {
+        return $this->belongsTo(Dimension::class);
     }
 
     /**

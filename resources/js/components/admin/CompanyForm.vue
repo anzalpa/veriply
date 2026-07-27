@@ -1,5 +1,6 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
+import FormColorPicker from '@/components/form/FormColorPicker.vue';
 import FormGroup from '@/components/form/FormGroup.vue';
 import FormGroupRow from '@/components/form/FormGroupRow.vue';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ const props = defineProps({
 
 const form = useForm({
     name: props.company?.name ?? '',
+    color: props.company?.color ?? '',
     stay: props.stay,
 });
 
@@ -50,7 +52,7 @@ const submit = () => {
 
     form.post(props.action, {
         preserveScroll: true,
-        onSuccess: () => form.reset('name'),
+        onSuccess: () => form.reset('name', 'color'),
     });
 };
 </script>
@@ -72,6 +74,17 @@ const submit = () => {
                     v-model="form.name"
                     required
                     placeholder="Company name"
+                />
+            </FormGroupRow>
+
+            <FormGroupRow
+                label="Color"
+                description="The color of the company's chip in the header."
+                :error="form.errors.color"
+            >
+                <FormColorPicker
+                    v-model="form.color"
+                    :preview-name="form.name"
                 />
             </FormGroupRow>
         </FormGroup>

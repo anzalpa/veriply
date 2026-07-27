@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Suppliers;
 
+use App\Models\Company;
+use App\Models\Organisation;
 use App\Models\Supplier;
-use Illuminate\Database\Eloquent\Model;
 
 final class CreateSupplier
 {
@@ -14,7 +15,7 @@ final class CreateSupplier
      *
      * @param  array<string, mixed>  $data
      */
-    public function handle(Model $owner, array $data): Supplier
+    public function handle(Organisation|Company $owner, array $data): Supplier
     {
         return $owner->suppliers()->create($data);
     }

@@ -8,8 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { parse as invoiceParse } from '@/routes/qc/book-keep/invoices';
 
+// The invoice being built, owned by the book keep page.
+const model = defineModel({ type: Object, required: true });
+
 defineProps({
-    nextInvoiceNumber: { type: String, default: null },
+    errors: { type: Object, default: () => ({}) },
     consignees: { type: Array, default: () => [] },
     dimensions: { type: Array, default: () => [] },
     countries: { type: Array, default: () => [] },
@@ -17,13 +20,14 @@ defineProps({
     districts: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['saved', 'cleared']);
+const emit = defineEmits(['parsed', 'cleared']);
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-// The invoice step moves through these states: waiting for input
-// ('empty', uploading or entering manually), reading an upload on the
-// server ('parsing'), filling in the form ('form'), or done ('saved').
+// The step moves through these states: waiting for input ('empty',
+// uploading or entering manually), reading an upload on the server
+// ('parsing'), or filling in the form ('form'). Nothing is saved here:
+// the invoice is written with the reports on the preview step.
 const status = ref('empty');
 
 // Whether the invoice is uploaded as a PDF or entered manually.
@@ -44,27 +48,14 @@ const modes = [
     },
 ];
 
-// The invoice number confirmed once the invoice is saved.
-const savedInvoiceNo = ref('');
-
-const onSaved = (savedInvoice) => {
-    savedInvoiceNo.value = savedInvoice.invoice_no;
-    status.value = 'saved';
-    // Passed on whole: the report steps measure its sheet sizes.
-    emit('saved', savedInvoice);
-};
-
 const file = ref(null);
 const fileError = ref('');
 const isDraggingOver = ref(false);
 const fileInput = ref(null);
 
-// The form values read from the uploaded PDF, the consignee named on it,
-// and the name the PDF is waiting under on the server, all filled in
-// once parsing succeeds.
-const parsedInvoice = ref(null);
+// The consignee named on the uploaded PDF, kept so the new consignee
+// sheet can be prefilled when no existing consignee matched it.
 const parsedConsignee = ref(null);
-const parsedUpload = ref(null);
 
 const http = useHttp({ invoice: null });
 
@@ -74,12 +65,21 @@ const formatFileSize = (bytes) =>
         : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 // Sheet sizes that are not on record yet come back without a dimension,
-// so those lines need one picked before the invoice can be saved.
+// so those lines need one picked before the entry can be saved.
 const unmatchedDimensionCount = computed(
     () =>
-        parsedInvoice.value?.items.filter((item) => item.dimension_id === null)
-            .length ?? 0,
+        model.value.items.filter((item) => item.dimension_id === '').length ??
+        0,
 );
+
+// A line read from the PDF: its figures are the ones printed on the
+// invoice, so they stand until edited.
+const parsedItem = (item) => ({
+    dimension_id: item.dimension_id === null ? '' : String(item.dimension_id),
+    quantity: String(item.quantity),
+    square_meter: String(item.square_meter),
+    rate: String(item.rate),
+});
 
 const acceptFile = (candidate) => {
     fileError.value = '';
@@ -106,10 +106,22 @@ const acceptFile = (candidate) => {
     http.invoice = candidate;
     http.post(invoiceParse.url(), {
         onSuccess: (data) => {
-            parsedInvoice.value = data.invoice;
+            const parsed = data.invoice;
+
+            model.value.consignee_id =
+                parsed.consignee_id == null ? '' : String(parsed.consignee_id);
+            model.value.date = parsed.date ?? '';
+            model.value.invoice_no =
+                parsed.invoice_no ?? model.value.invoice_no;
+            model.value.tax = parsed.tax ?? '';
+            model.value.upload = data.upload;
+            // Replaced wholesale: the form treats a new array as parsed
+            // figures that stand as printed.
+            model.value.items = parsed.items.map(parsedItem);
+
             parsedConsignee.value = data.consignee;
-            parsedUpload.value = data.upload;
             status.value = 'form';
+            emit('parsed');
         },
         onError: (errors) => {
             file.value = null;
@@ -134,20 +146,13 @@ const removeFile = () => {
     file.value = null;
     status.value = 'empty';
     fileError.value = '';
-    parsedInvoice.value = null;
     parsedConsignee.value = null;
-    parsedUpload.value = null;
     emit('cleared');
 };
 </script>
 
 <template>
     <div class="space-y-6">
-        <InfoBanner v-if="status === 'saved'" variant="success">
-            Invoice {{ savedInvoiceNo }} has been recorded. Continue with the
-            test reports.
-        </InfoBanner>
-
         <!-- Mode switch: upload the PDF or type the invoice in. -->
         <div
             v-if="status === 'empty'"
@@ -161,7 +166,7 @@ const removeFile = () => {
                 type="button"
                 role="radio"
                 :aria-checked="mode === option.value"
-                class="flex items-start gap-3 rounded-xl border p-4 text-left transition-colors"
+                class="flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-colors"
                 :class="
                     mode === option.value
                         ? 'border-primary bg-primary/5 ring-1 ring-primary'
@@ -190,23 +195,11 @@ const removeFile = () => {
             </button>
         </div>
 
-        <!-- Manual entry: the same form, with nothing filled in. -->
-        <InvoiceForm
-            v-if="status === 'empty' && mode === 'manual'"
-            :next-invoice-number="nextInvoiceNumber"
-            :consignees="consignees"
-            :dimensions="dimensions"
-            :countries="countries"
-            :states="states"
-            :districts="districts"
-            @saved="onSaved"
-        />
-
         <!-- Upload zone -->
         <div v-if="status === 'empty' && mode === 'upload'">
             <button
                 type="button"
-                class="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-10 text-center transition-colors"
+                class="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-10 text-center transition-colors"
                 :class="
                     isDraggingOver
                         ? 'border-primary bg-primary/5'
@@ -281,33 +274,33 @@ const removeFile = () => {
             </Button>
         </div>
 
-        <!-- Uploaded invoice: the same form, filled in from the PDF. -->
-        <div v-if="status === 'form' && parsedInvoice" class="space-y-6">
-            <InfoBanner>
-                These details were read from the invoice and nothing has been
-                saved yet. Correct anything the PDF got wrong
-                <template v-if="unmatchedDimensionCount > 0">
-                    — including
-                    {{ unmatchedDimensionCount }} line{{
-                        unmatchedDimensionCount === 1 ? '' : 's'
-                    }}
-                    whose size is not on record yet —
-                </template>
-                then save the invoice.
-            </InfoBanner>
+        <InfoBanner v-if="status === 'form'">
+            These details were read from the invoice and nothing has been saved
+            yet. Correct anything the PDF got wrong
+            <template v-if="unmatchedDimensionCount > 0">
+                — including
+                {{ unmatchedDimensionCount }} line{{
+                    unmatchedDimensionCount === 1 ? '' : 's'
+                }}
+                whose size is not on record yet —
+            </template>
+            then continue. Everything is saved together on the preview step.
+        </InfoBanner>
 
-            <InvoiceForm
-                :initial="parsedInvoice"
-                :consignee-draft="parsedConsignee"
-                :upload="parsedUpload"
-                :next-invoice-number="nextInvoiceNumber"
-                :consignees="consignees"
-                :dimensions="dimensions"
-                :countries="countries"
-                :states="states"
-                :districts="districts"
-                @saved="onSaved"
-            />
-        </div>
+        <!-- The invoice form: blank for manual entry, filled in from the
+             PDF after parsing, and editable whenever this step is open. -->
+        <InvoiceForm
+            v-if="
+                status === 'form' || (status === 'empty' && mode === 'manual')
+            "
+            v-model="model"
+            :errors="errors"
+            :consignee-draft="parsedConsignee"
+            :consignees="consignees"
+            :dimensions="dimensions"
+            :countries="countries"
+            :states="states"
+            :districts="districts"
+        />
     </div>
 </template>

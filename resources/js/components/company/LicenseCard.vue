@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { Pencil } from '@lucide/vue';
 import CopyButton from '@/components/CopyButton.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import {
     edit as licenseEdit,
     show as licenseShow,
@@ -44,7 +45,14 @@ const formatDate = (date) =>
 
         <div class="pointer-events-none relative z-10 space-y-3 pr-8">
             <div>
-                <p class="text-lg font-bold text-foreground">
+                <p
+                    class="flex items-center gap-2 text-lg font-bold text-foreground"
+                >
+                    <LetterChip
+                        :name="license.standard ?? '—'"
+                        :color="license.color"
+                        size="md"
+                    />
                     {{ license.standard ?? '—' }}
                 </p>
                 <div

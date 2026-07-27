@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Consignee;
 use App\Models\Country;
 use App\Models\District;
+use App\Models\Invoice;
 use App\Models\Organisation;
 use App\Models\State;
 use Database\Seeders\LocationSeeder;
@@ -131,6 +132,19 @@ it('lets organisation admins delete an organisation consignee', function () {
         ->assertToast('Consignee deleted.');
 
     expect(Consignee::whereKey($consignee->id)->exists())->toBeFalse();
+});
+
+it('refuses to delete an organisation consignee used on an invoice', function () {
+    ['admin' => $admin, 'organisation' => $organisation] = organisationConsigneeFixture();
+    $consignee = Consignee::factory()->ownedBy($organisation)->create();
+    Invoice::factory()->for($consignee)->create();
+
+    $this->actingAs($admin)
+        ->delete(route('organisation.consignees.destroy', $consignee))
+        ->assertRedirect(route('organisation.consignees.index'))
+        ->assertToast('This consignee is used on one or more invoices and cannot be deleted.');
+
+    expect(Consignee::whereKey($consignee->id)->exists())->toBeTrue();
 });
 
 it('returns not found when managing a consignee of another organisation', function () {

@@ -29,8 +29,8 @@ final class DimensionReportFactory extends Factory
             'width_observed' => '1221.00',
             'thickness_observed_min' => '6.10',
             'thickness_observed_max' => '6.30',
-            'edge_straightness' => '0.30',
-            'squareness' => '0.20',
+            'edge_straightness_percent' => '0.08',
+            'squareness_percent' => '0.06',
             'workmanship' => 'Confirm',
             'remark' => '10 samples tested',
         ];

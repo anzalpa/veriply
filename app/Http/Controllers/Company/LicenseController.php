@@ -31,7 +31,7 @@ final class LicenseController
         Gate::authorize('view', $company);
 
         return Inertia::render('company/licenses/Index', [
-            'company' => $company->only(['id', 'name', 'created_at', 'updated_at']),
+            'company' => $company->only(['id', 'name', 'color', 'created_at', 'updated_at']),
             'companies' => $this->organisationCompanies($company),
             'licenses' => $company->licenses()
                 ->with('standard:id,code')
@@ -40,6 +40,7 @@ final class LicenseController
                 ->map(fn (License $license): array => [
                     'id' => $license->id,
                     'standard' => $license->standard?->code,
+                    'color' => $license->color?->value,
                     'cml_number' => $license->cml_number,
                     'expires_at' => $license->expires_at,
                 ]),
@@ -100,6 +101,7 @@ final class LicenseController
             'license' => [
                 'id' => $license->id,
                 'standard_id' => $license->standard_id,
+                'color' => $license->color?->value,
                 'cml_number' => $license->cml_number,
                 'invoice_number_pattern' => $license->invoice_number_pattern,
                 'granted_at' => $license->granted_at?->format('Y-m-d'),
@@ -157,6 +159,7 @@ final class LicenseController
             'granted_at' => $request->validated('granted_at'),
             'expires_at' => $request->validated('valid_till'),
             'scale' => $request->validated('scale'),
+            'color' => $request->validated('color'),
         ];
     }
 }

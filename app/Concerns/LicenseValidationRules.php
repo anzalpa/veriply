@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Concerns;
 
+use App\Enums\ChipColor;
 use App\Enums\Scale;
 use App\Models\License;
 use App\Models\Standard;
@@ -68,6 +69,7 @@ trait LicenseValidationRules
             'granted_at' => ['required', 'date_format:Y-m-d'],
             'valid_till' => ['required', 'date_format:Y-m-d', 'after_or_equal:granted_at'],
             'scale' => ['required', Rule::enum(Scale::class)],
+            'color' => ['nullable', Rule::enum(ChipColor::class)],
             'brands' => ['nullable', 'array'],
             'brands.*' => ['required', 'string', 'max:255'],
         ];

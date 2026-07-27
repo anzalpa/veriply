@@ -21,11 +21,11 @@ final class SettingsController
         Gate::authorize('view', $company);
 
         return Inertia::render('company/settings/General', [
-            'company' => $company->only(['id', 'name', 'working_days', 'created_at', 'updated_at']),
+            'company' => $company->only(['id', 'name', 'color', 'working_days', 'created_at', 'updated_at']),
             'companies' => Company::query()
                 ->where('organisation_id', $company->organisation_id)
                 ->orderBy('name')
-                ->get(['id', 'name']),
+                ->get(['id', 'name', 'color']),
         ]);
     }
 

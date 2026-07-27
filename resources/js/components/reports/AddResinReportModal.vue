@@ -65,7 +65,7 @@ const submit = () => {
 };
 
 const selectClasses =
-    'border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+    'border-input bg-transparent dark:bg-input/30 h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
 </script>
 
 <template>
@@ -157,7 +157,7 @@ const selectClasses =
                         v-model="form.observations"
                         rows="3"
                         placeholder="Notes from the lab…"
-                        class="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        class="w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50 dark:bg-input/30"
                     />
                 </div>
 

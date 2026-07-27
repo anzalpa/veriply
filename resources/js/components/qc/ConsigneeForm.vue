@@ -154,7 +154,7 @@ const submit = () => {
                     required
                     rows="2"
                     placeholder="Address"
-                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors hover:border-ring focus:border-ring focus:ring-[3px] focus:ring-ring/50 focus:outline-none"
+                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-colors hover:border-ring focus:border-ring focus:ring-[3px] focus:ring-ring/50 focus:outline-none dark:bg-input/30"
                 />
             </FormGroupRow>
         </FormGroup>

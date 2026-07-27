@@ -31,11 +31,13 @@ setLayoutProps({
     contextCompany: {
         name: props.company.name,
         href: licensesIndex.url(props.company.id),
+        color: props.company.color,
     },
     contextCompanies: props.companies.map((company) => ({
         id: company.id,
         name: company.name,
         href: licensesIndex.url(company.id),
+        color: company.color,
     })),
 });
 

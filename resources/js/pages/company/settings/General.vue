@@ -3,6 +3,7 @@ import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import SettingsController from '@/actions/App/Http/Controllers/Company/SettingsController';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import Heading from '@/components/Heading.vue';
+import FormColorPicker from '@/components/form/FormColorPicker.vue';
 import FormGroup from '@/components/form/FormGroup.vue';
 import FormGroupRow from '@/components/form/FormGroupRow.vue';
 import { Button } from '@/components/ui/button';
@@ -40,11 +41,13 @@ setLayoutProps({
     contextCompany: {
         name: props.company.name,
         href: companyLicenses.url(props.company.id),
+        color: props.company.color,
     },
     contextCompanies: props.companies.map((company) => ({
         id: company.id,
         name: company.name,
         href: companyLicenses.url(company.id),
+        color: company.color,
     })),
 });
 
@@ -88,6 +91,17 @@ const breadcrumbs = [
                             :default-value="company.name"
                             required
                             placeholder="Company name"
+                        />
+                    </FormGroupRow>
+
+                    <FormGroupRow
+                        label="Color"
+                        description="The color of the company's chip in the header."
+                        :error="errors.color"
+                    >
+                        <FormColorPicker
+                            :default-value="company.color"
+                            :preview-name="company.name"
                         />
                     </FormGroupRow>
                 </FormGroup>

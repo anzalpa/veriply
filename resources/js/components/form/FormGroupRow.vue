@@ -18,11 +18,24 @@ defineProps({
         type: String,
         default: null,
     },
+    // Whether the value in the row falls outside what passes, which the
+    // row is tinted to show.
+    invalid: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
 <template>
-    <div class="border border-form-group-border bg-card p-5">
+    <div
+        class="border p-5"
+        :class="
+            invalid
+                ? 'border-destructive/40 bg-destructive/5'
+                : 'border-form-group-border bg-card'
+        "
+    >
         <div class="grid grid-cols-2 gap-8">
             <div>
                 <h3 class="text-sm font-medium">

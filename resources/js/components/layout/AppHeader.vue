@@ -33,12 +33,15 @@ type User = {
 type ContextValue = {
     name: string;
     href?: string | null;
+    // One of the App\Enums\ChipColor values; null tints the chip from the name.
+    color?: string | null;
 };
 
 type ContextItem = {
     id: string | number;
     name: string;
     href?: string | null;
+    color?: string | null;
 };
 
 type Props = {
@@ -108,7 +111,7 @@ const handleLogout = () => {
                     v-if="
                         showContextSwitchers && visibleContextMenus.length > 0
                     "
-                    class="h-[22px] w-px bg-border"
+                    class="h-[26px] w-px bg-border"
                 />
 
                 <!-- Breadcrumb: Organization > Company > License -->
@@ -139,14 +142,18 @@ const handleLogout = () => {
                                         ? props[menu.key].href
                                         : undefined
                                 "
-                                class="flex items-center gap-1.5 rounded-md px-1 text-[13px] font-medium text-header-menu transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                class="flex items-center gap-2 rounded-md px-1 text-[13px] font-medium text-header-menu transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 :class="
                                     switchable && props[menu.key]?.href
                                         ? 'hover:text-foreground'
                                         : ''
                                 "
                             >
-                                <LetterChip :name="props[menu.key].name" />
+                                <LetterChip
+                                    :name="props[menu.key].name"
+                                    :color="props[menu.key].color"
+                                    size="md"
+                                />
                                 <span>{{ props[menu.key].name }}</span>
                             </component>
 
@@ -180,7 +187,11 @@ const handleLogout = () => {
                                             :href="item.href ?? undefined"
                                             class="flex w-full cursor-pointer items-center gap-2.5"
                                         >
-                                            <LetterChip :name="item.name" />
+                                            <LetterChip
+                                                :name="item.name"
+                                                :color="item.color"
+                                                size="md"
+                                            />
                                             <span class="flex-1">{{
                                                 item.name
                                             }}</span>
@@ -202,6 +213,8 @@ const handleLogout = () => {
                                         >
                                             <LetterChip
                                                 :name="props[menu.key].name"
+                                                :color="props[menu.key].color"
+                                                size="md"
                                             />
                                             {{ props[menu.key].name }}
                                         </DropdownMenuItem>

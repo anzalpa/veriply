@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'invoice_id', 'dimension_id', 'date', 'length_observed', 'width_observed',
-    'thickness_observed_min', 'thickness_observed_max', 'edge_straightness',
-    'squareness', 'workmanship', 'remark',
+    'thickness_observed_min', 'thickness_observed_max', 'edge_straightness_percent',
+    'squareness_percent', 'workmanship', 'remark',
 ])]
 final class DimensionReport extends Model
 {
@@ -53,8 +53,8 @@ final class DimensionReport extends Model
             'width_observed' => 'decimal:2',
             'thickness_observed_min' => 'decimal:2',
             'thickness_observed_max' => 'decimal:2',
-            'edge_straightness' => 'decimal:2',
-            'squareness' => 'decimal:2',
+            'edge_straightness_percent' => 'decimal:2',
+            'squareness_percent' => 'decimal:2',
         ];
     }
 }

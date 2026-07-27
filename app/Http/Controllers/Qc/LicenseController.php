@@ -26,20 +26,21 @@ final class LicenseController
     {
         Gate::authorize('view', $license);
 
-        $license->load(['standard:id,code,name', 'company:id,name,organisation_id', 'brands:id,license_id,name']);
+        $license->load(['standard:id,code,name', 'company:id,name,color,organisation_id', 'brands:id,license_id,name']);
 
         return Inertia::render('qc/licenses/Show', [
             'license' => [
                 'id' => $license->id,
                 'standard' => $license->standard?->code,
                 'standard_name' => $license->standard?->name,
+                'color' => $license->color?->value,
                 'cml_number' => $license->cml_number,
                 'granted_at' => $license->granted_at?->format('Y-m-d'),
                 'expires_at' => $license->expires_at?->format('Y-m-d'),
                 'scale' => $license->scale?->label(),
                 'brands' => $license->brands->pluck('name'),
             ],
-            'company' => $license->company?->only(['id', 'name']),
+            'company' => $license->company?->only(['id', 'name', 'color']),
         ]);
     }
 
@@ -58,6 +59,7 @@ final class LicenseController
             'granted_at' => $request->validated('granted_at'),
             'expires_at' => $request->validated('valid_till'),
             'scale' => $request->validated('scale'),
+            'color' => $request->validated('color'),
         ]);
         $this->syncBrands($license, $request);
 

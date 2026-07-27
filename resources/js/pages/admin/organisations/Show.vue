@@ -1,10 +1,10 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import { CalendarDays, Pencil } from '@lucide/vue';
-import { computed } from 'vue';
 import OrganisationController from '@/actions/App/Http/Controllers/Admin/OrganisationController';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import Heading from '@/components/Heading.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import { Button } from '@/components/ui/button';
 import OrganisationLayout from '@/layouts/OrganisationLayout.vue';
 
@@ -29,15 +29,6 @@ const formatDate = (date) =>
         month: 'long',
         day: 'numeric',
     });
-
-const initials = computed(() =>
-    props.organisation.name
-        .split(' ')
-        .map((word) => word.charAt(0))
-        .join('')
-        .slice(0, 2)
-        .toUpperCase(),
-);
 </script>
 
 <template>
@@ -58,11 +49,11 @@ const initials = computed(() =>
                 <div
                     class="flex items-center gap-4 border-b border-border px-6 py-6"
                 >
-                    <div
-                        class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary"
-                    >
-                        {{ initials }}
-                    </div>
+                    <LetterChip
+                        :name="organisation.name"
+                        :color="organisation.color"
+                        size="xl"
+                    />
 
                     <div class="min-w-0">
                         <h2

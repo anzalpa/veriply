@@ -33,7 +33,7 @@ final class OrganisationController
                     ),
                 ])
                 ->latest('id')
-                ->get(['id', 'name', 'created_at']),
+                ->get(['id', 'name', 'color', 'created_at']),
         ]);
     }
 
@@ -69,7 +69,7 @@ final class OrganisationController
         Gate::authorize('view', $organisation);
 
         return Inertia::render('admin/organisations/Show', [
-            'organisation' => $organisation->only(['id', 'name', 'created_at', 'updated_at']),
+            'organisation' => $organisation->only(['id', 'name', 'color', 'created_at', 'updated_at']),
         ]);
     }
 
@@ -81,7 +81,7 @@ final class OrganisationController
         Gate::authorize('update', $organisation);
 
         return Inertia::render('admin/organisations/Edit', [
-            'organisation' => $organisation->only(['id', 'name']),
+            'organisation' => $organisation->only(['id', 'name', 'color']),
         ]);
     }
 

@@ -8,18 +8,9 @@ import {
     licenseNavigationItems,
     primaryNavigationItems,
     qcReportNavigationItems,
+    qcSettingsNavigationItems,
 } from '@/components/layout/navigation';
-import { index as consigneesIndex } from '@/routes/qc/companies/consignees';
-import { index as speciesIndex } from '@/routes/qc/companies/species';
-import { index as suppliersIndex } from '@/routes/qc/companies/suppliers';
-
-// Maps a primary nav item's `qcScoped` identifier to the QC route whose URL
-// is built from the quality controller's current company id.
-const qcScopedRoutes = {
-    consignees: consigneesIndex,
-    suppliers: suppliersIndex,
-    species: speciesIndex,
-};
+import { general as settingsGeneral } from '@/routes/settings';
 
 const page = usePage();
 
@@ -65,7 +56,8 @@ const qcLicenseId = computed(
     () => page.props.auth?.qcContext?.licenses?.[0]?.id ?? null,
 );
 
-// Consignees are company-scoped; use the current license's company.
+// The lists in the quality controller's Settings menu are company-scoped;
+// use the current license's company.
 const qcCompanyId = computed(
     () => page.props.auth?.qcContext?.licenses?.[0]?.company?.id ?? null,
 );
@@ -84,24 +76,23 @@ const visibleItems = computed(() => {
 
     let items = primaryNavigationItems.filter(isVisible);
 
-    // Fill the quality controller's license-scoped Reports and company-scoped
-    // Consignee/Supplier links, dropping the qc-scoped links if they have no
-    // company yet. Only the QC's own items are `qcScoped`, so the organisation
-    // admin's Consignee/Supplier links are untouched.
-    if (qcCompanyId.value) {
-        items = items.map((item) =>
-            item.qcScoped
-                ? {
-                      ...item,
-                      href: qcScopedRoutes[item.qcScoped].url(
-                          qcCompanyId.value,
-                      ),
-                  }
-                : item,
-        );
-    } else {
-        items = items.filter((item) => !item.qcScoped);
-    }
+    // Fill the quality controller's Settings menu with the lists of their
+    // company. Without a company there are no lists to keep, so the menu
+    // falls back to the plain settings link.
+    items = items.map((item) => {
+        if (!item.qcSettings) {
+            return item;
+        }
+
+        return qcCompanyId.value
+            ? { ...item, items: qcSettingsNavigationItems(qcCompanyId.value) }
+            : {
+                  ...item,
+                  type: 'link',
+                  href: settingsGeneral().url,
+                  matches: ['/settings'],
+              };
+    });
 
     if (qcLicenseId.value) {
         items = items.map((item) =>

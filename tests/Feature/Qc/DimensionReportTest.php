@@ -47,8 +47,8 @@ function dimensionRow(Dimension $dimension, array $overrides = []): array
         'width_observed' => '1221.00',
         'thickness_observed_min' => '6.10',
         'thickness_observed_max' => '6.30',
-        'edge_straightness' => '0.30',
-        'squareness' => '0.20',
+        'edge_straightness_percent' => '0.08',
+        'squareness_percent' => '0.06',
         'workmanship' => 'Confirm',
         'remark' => '10 samples tested',
         ...$overrides,
@@ -82,8 +82,8 @@ it('saves a row of measurements for every sheet size on the invoice', function (
         ->and($report->width_observed)->toBe('1221.00')
         ->and($report->thickness_observed_min)->toBe('6.10')
         ->and($report->thickness_observed_max)->toBe('6.30')
-        ->and($report->edge_straightness)->toBe('0.30')
-        ->and($report->squareness)->toBe('0.20')
+        ->and($report->edge_straightness_percent)->toBe('0.08')
+        ->and($report->squareness_percent)->toBe('0.06')
         ->and($report->workmanship)->toBe('Confirm')
         ->and($report->remark)->toBe('10 samples tested');
 });
@@ -103,12 +103,12 @@ it('replaces the previous report when it is saved again', function () {
     // The second save drops one size and corrects the other.
     $this->actingAs($qualityController)
         ->postJson(route('qc.book-keep.dimension-reports.store'), $payload([
-            dimensionRow($six, ['squareness' => '0.45']),
+            dimensionRow($six, ['squareness_percent' => '0.11']),
         ]))
         ->assertCreated();
 
     expect(DimensionReport::count())->toBe(1)
-        ->and(DimensionReport::firstOrFail()->squareness)->toBe('0.45')
+        ->and(DimensionReport::firstOrFail()->squareness_percent)->toBe('0.11')
         ->and(DimensionReport::where('dimension_id', $nine->id)->exists())->toBeFalse();
 });
 

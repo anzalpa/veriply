@@ -29,6 +29,7 @@ setLayoutProps({
     contextCompany: {
         name: props.company.name,
         href: licensesIndex.url(props.company.id),
+        color: props.company.color,
     },
 });
 

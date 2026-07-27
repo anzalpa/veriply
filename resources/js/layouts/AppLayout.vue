@@ -11,12 +11,15 @@ import { show as qcLicenseShow } from '@/routes/qc/licenses';
 type ContextValue = {
     name: string;
     href?: string | null;
+    // One of the App\Enums\ChipColor values; null tints the chip from the name.
+    color?: string | null;
 };
 
 type ContextItem = {
     id: string | number;
     name: string;
     href?: string | null;
+    color?: string | null;
 };
 
 // Prefixed so they never collide with page props of the same name
@@ -59,7 +62,11 @@ const organisation = computed(() => page.props.auth?.organisation ?? null);
 // Clicking the organisation text returns to the organisation dashboard.
 const organization = computed(() =>
     organisation.value
-        ? { name: organisation.value.name, href: dashboard().url }
+        ? {
+              name: organisation.value.name,
+              href: dashboard().url,
+              color: organisation.value.color ?? null,
+          }
         : null,
 );
 
@@ -70,6 +77,7 @@ const organizations = computed(() =>
                   id: String(organisation.value.id),
                   name: organisation.value.name,
                   href: dashboard().url,
+                  color: organisation.value.color ?? null,
               },
           ]
         : [],
@@ -87,7 +95,11 @@ const company = computed<ContextValue | null>(() => {
     }
 
     return qcCurrentLicense.value?.company
-        ? { name: qcCurrentLicense.value.company.name, href: null }
+        ? {
+              name: qcCurrentLicense.value.company.name,
+              href: null,
+              color: qcCurrentLicense.value.company.color ?? null,
+          }
         : null;
 });
 
@@ -104,6 +116,7 @@ const companies = computed<ContextItem[]>(() => {
         id: item.id,
         name: item.name,
         href: null,
+        color: item.color ?? null,
     }));
 });
 
@@ -116,6 +129,7 @@ const license = computed<ContextValue | null>(() => {
         ? {
               name: qcCurrentLicense.value.standard ?? '—',
               href: qcLicenseShow.url(qcCurrentLicense.value.id),
+              color: qcCurrentLicense.value.color ?? null,
           }
         : null;
 });
@@ -129,6 +143,7 @@ const licenses = computed<ContextItem[]>(() => {
         id: item.id,
         name: item.standard ?? '—',
         href: qcLicenseShow.url(item.id),
+        color: item.color ?? null,
     }));
 });
 </script>

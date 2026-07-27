@@ -17,6 +17,6 @@ final class UpdateSupplier
     {
         $supplier->update($data);
 
-        return $supplier->fresh();
+        return $supplier->refresh();
     }
 }

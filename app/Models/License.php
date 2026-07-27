@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ChipColor;
 use App\Enums\Scale;
 use Database\Factories\LicenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['company_id', 'qc_user_id', 'standard_id', 'bending_class_id', 'cml_number', 'name', 'invoice_number_pattern', 'granted_at', 'scale', 'expires_at'])]
+#[Fillable(['company_id', 'qc_user_id', 'standard_id', 'bending_class_id', 'cml_number', 'name', 'color', 'invoice_number_pattern', 'granted_at', 'scale', 'expires_at'])]
 final class License extends Model
 {
     /** @use HasFactory<LicenseFactory> */
@@ -69,6 +70,16 @@ final class License extends Model
     }
 
     /**
+     * The production reports recorded for this license.
+     *
+     * @return HasMany<ProductionReport, $this>
+     */
+    public function productionReports(): HasMany
+    {
+        return $this->hasMany(ProductionReport::class);
+    }
+
+    /**
      * The quality controller assigned to this license.
      *
      * @return BelongsTo<User, $this>
@@ -115,6 +126,30 @@ final class License extends Model
     }
 
     /**
+     * The control unit number a production report of this license takes
+     * at the given running number: the company's initials followed by the
+     * number, e.g. "APB/01".
+     */
+    public function controlUnitFor(int $sequence): string
+    {
+        $company = $this->company()->firstOrFail();
+
+        return $company->initials().'/'.mb_str_pad((string) $sequence, 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * The control unit number the next production report of this license
+     * will take, shown while the report is being entered.
+     */
+    public function nextControlUnit(): string
+    {
+        /** @var int|null $highest */
+        $highest = $this->productionReports()->max('sequence');
+
+        return $this->controlUnitFor(($highest ?? 0) + 1);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -122,6 +157,7 @@ final class License extends Model
     protected function casts(): array
     {
         return [
+            'color' => ChipColor::class,
             'granted_at' => 'date',
             'scale' => Scale::class,
             'expires_at' => 'datetime',

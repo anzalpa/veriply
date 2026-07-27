@@ -22,12 +22,13 @@ trait BuildsLicenseRoomContext
         $license->load(['standard:id,code,name', 'brands:id,license_id,name']);
 
         return [
-            'company' => $company->only(['id', 'name']),
+            'company' => $company->only(['id', 'name', 'color']),
             'companies' => $this->organisationCompanies($company),
             'license' => [
                 'id' => $license->id,
                 'standard' => $license->standard?->code,
                 'standard_name' => $license->standard?->name,
+                'color' => $license->color?->value,
                 'cml_number' => $license->cml_number,
                 'granted_at' => $license->granted_at?->format('Y-m-d'),
                 'expires_at' => $license->expires_at?->format('Y-m-d'),
@@ -41,6 +42,7 @@ trait BuildsLicenseRoomContext
                 ->map(fn (License $sibling): array => [
                     'id' => $sibling->id,
                     'standard' => $sibling->standard?->code,
+                    'color' => $sibling->color?->value,
                     'cml_number' => $sibling->cml_number,
                 ]),
         ];
@@ -56,6 +58,6 @@ trait BuildsLicenseRoomContext
         return Company::query()
             ->where('organisation_id', $company->organisation_id)
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'color']);
     }
 }

@@ -1,6 +1,8 @@
 <script setup>
+import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { Plus, Trash2 } from '@lucide/vue';
+import FormColorPicker from '@/components/form/FormColorPicker.vue';
 import FormGroup from '@/components/form/FormGroup.vue';
 import FormGroupRow from '@/components/form/FormGroupRow.vue';
 import FormSelect from '@/components/form/FormSelect.vue';
@@ -74,6 +76,7 @@ const form = useForm({
                   : '',
           }
         : {}),
+    color: props.license?.color ?? '',
     cml_number: props.license?.cml_number ?? '',
     invoice_number_pattern: props.license?.invoice_number_pattern ?? '',
     granted_at: props.license?.granted_at ?? '',
@@ -81,6 +84,15 @@ const form = useForm({
     scale: props.license?.scale ?? '',
     brands: [...(props.license?.brands ?? [])],
 });
+
+// The header shows a license by its standard, so the color swatches preview
+// that same letter.
+const previewName = computed(
+    () =>
+        props.standards.find(
+            (standard) => String(standard.id) === form.standard_id,
+        )?.code ?? '',
+);
 
 const addBrand = () => {
     form.brands.push('');
@@ -129,6 +141,17 @@ const submit = () => {
                     v-model="form.bending_class_id"
                     :options="bendingClassOptions"
                     placeholder="Select a bending class..."
+                />
+            </FormGroupRow>
+
+            <FormGroupRow
+                label="Color"
+                description="The color of the license's chip in the header."
+                :error="form.errors.color"
+            >
+                <FormColorPicker
+                    v-model="form.color"
+                    :preview-name="previewName"
                 />
             </FormGroupRow>
 

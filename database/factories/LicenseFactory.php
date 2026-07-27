@@ -33,6 +33,7 @@ final class LicenseFactory extends Factory
             'bending_class_id' => null,
             'cml_number' => (string) fake()->unique()->numberBetween(1000000, 9999999),
             'name' => fake()->words(3, true),
+            'color' => null,
             'invoice_number_pattern' => null,
             'granted_at' => fake()->dateTimeBetween('-2 years', 'now')->format('Y-m-d'),
             'scale' => fake()->randomElement(Scale::cases()),

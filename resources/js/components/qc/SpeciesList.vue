@@ -1,7 +1,7 @@
 <script setup>
 import { router, useForm } from '@inertiajs/vue3';
 import { GripVertical, Leaf, Plus, Trash2 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,21 +23,22 @@ const props = defineProps({
     companyId: { type: [Number, String], required: true },
     // The species type this list manages, e.g. 'core_veneer'.
     type: { type: String, required: true },
-    title: { type: String, required: true },
-    description: { type: String, default: '' },
     placeholder: { type: String, default: 'Add a species' },
     emptyDescription: { type: String, required: true },
     species: { type: Array, default: () => [] },
 });
 
 // A local, reorderable copy that re-syncs whenever the server sends fresh
-// data (after add, rename, delete or reorder).
+// data (after add, rename, delete or reorder) — except mid-drag, where the
+// pointer owns the order.
 const items = ref([...props.species]);
 
 watch(
     () => props.species,
     (value) => {
-        items.value = [...value];
+        if (dragging.value === null) {
+            items.value = [...value];
+        }
     },
 );
 
@@ -46,6 +47,7 @@ const addForm = useForm({ name: '', type: props.type });
 const addSpecies = () => {
     addForm.post(speciesStore.url(props.companyId), {
         preserveScroll: true,
+        preserveState: true,
         onSuccess: () => addForm.reset('name'),
     });
 };
@@ -60,39 +62,54 @@ const renameSpecies = (species, name) => {
     router.put(
         speciesUpdate.url({ company: props.companyId, species: species.id }),
         { name: trimmed },
-        { preserveScroll: true },
+        { preserveScroll: true, preserveState: true },
     );
 };
 
 const removeSpecies = (species) => {
     router.delete(
         speciesDestroy.url({ company: props.companyId, species: species.id }),
-        { preserveScroll: true },
+        { preserveScroll: true, preserveState: true },
     );
 };
 
-// Pointer-based reordering: while dragging the grip, a floating clone of
-// the row follows the cursor and the list slides underneath it.
+/*
+ * Reordering.
+ *
+ * The row geometry is measured once, when the drag starts, and every frame
+ * after that is pure arithmetic against those fixed numbers. Nothing is read
+ * back from the DOM mid-drag and the array is left untouched until the drop,
+ * so the rows never fight the layout they are being measured against.
+ *
+ * While dragging, the rows slide via `translateY` and a floating clone
+ * follows the cursor; the array is reordered once, on drop, at which point
+ * every row already sits where its new index puts it.
+ */
 const listRef = ref(null);
 const dragging = ref(null);
+const targetIndex = ref(-1);
 const pointer = ref({ x: 0, y: 0 });
 const grabOffset = ref({ x: 0, y: 0 });
 const rowWidth = ref(0);
-let orderAtStart = [];
 
-const draggingIndex = computed(() =>
-    dragging.value === null
-        ? -1
-        : items.value.findIndex((species) => species.id === dragging.value.id),
-);
+// Row centres at drag start, and the gap between two adjacent centres.
+let centers = [];
+let step = 0;
+let rowHeight = 0;
 
-const onHandlePointerDown = (event, species) => {
-    if (event.button !== 0) {
-        return;
-    }
+const stopDragging = () => {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    window.removeEventListener('keydown', onDragKeydown);
+    document.body.style.userSelect = '';
+    dragging.value = null;
+    targetIndex.value = -1;
+};
 
-    const index = items.value.findIndex((entry) => entry.id === species.id);
-    const row = listRef.value?.children[index];
+const startDragging = (event, index) => {
+    const rows = [...(listRef.value?.children ?? [])];
+    const row = rows[index];
 
     if (!row) {
         return;
@@ -100,85 +117,181 @@ const onHandlePointerDown = (event, species) => {
 
     const rect = row.getBoundingClientRect();
 
+    centers = rows.map((entry) => {
+        const bounds = entry.getBoundingClientRect();
+
+        return bounds.top + bounds.height / 2;
+    });
+    rowHeight = rect.height;
+    step = centers.length > 1 ? centers[1] - centers[0] : rowHeight;
     grabOffset.value = {
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
     };
     rowWidth.value = rect.width;
     pointer.value = { x: event.clientX, y: event.clientY };
-    dragging.value = { id: species.id, name: species.name };
-    orderAtStart = items.value.map((entry) => entry.id);
+    targetIndex.value = index;
+    dragging.value = { id: items.value[index].id, startIndex: index };
 
     document.body.style.userSelect = 'none';
 
-    // Keep pointer events flowing to the handle even when the cursor leaves
-    // it; harmless if the environment rejects the capture.
-    try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-        // Ignore environments that don't support pointer capture.
-    }
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('keydown', onDragKeydown);
 };
 
-const onHandlePointerMove = (event) => {
+const onHandlePointerDown = (event, index) => {
+    if (event.button !== 0 || dragging.value !== null) {
+        return;
+    }
+
+    startDragging(event, index);
+};
+
+const onPointerMove = (event) => {
     if (dragging.value === null) {
         return;
     }
 
     pointer.value = { x: event.clientX, y: event.clientY };
 
-    const rows = [...(listRef.value?.children ?? [])];
-    let target = rows.length - 1;
+    // Where the dragged row's own centre now sits, rather than the cursor,
+    // so grabbing a row near its edge doesn't bias the drop slot.
+    const center = event.clientY - grabOffset.value.y + rowHeight / 2;
 
-    for (let index = 0; index < rows.length; index += 1) {
-        const rect = rows[index].getBoundingClientRect();
+    let next = dragging.value.startIndex;
 
-        if (event.clientY < rect.top + rect.height / 2) {
-            target = index;
-            break;
-        }
+    while (next < centers.length - 1 && center > centers[next + 1]) {
+        next += 1;
     }
 
-    const current = draggingIndex.value;
-
-    if (current !== -1 && target !== current) {
-        const [moved] = items.value.splice(current, 1);
-        items.value.splice(target, 0, moved);
+    while (next > 0 && center < centers[next - 1]) {
+        next -= 1;
     }
+
+    targetIndex.value = next;
 };
 
-const onHandlePointerUp = () => {
+const onPointerUp = () => {
     if (dragging.value === null) {
         return;
     }
 
-    document.body.style.userSelect = '';
+    const from = dragging.value.startIndex;
+    const to = targetIndex.value;
 
-    const changed =
-        orderAtStart.join(',') !==
-        items.value.map((entry) => entry.id).join(',');
+    stopDragging();
 
-    dragging.value = null;
+    if (to === from || to < 0) {
+        return;
+    }
 
-    if (changed) {
-        router.put(
-            speciesReorder.url(props.companyId),
-            { ids: items.value.map((species) => species.id) },
-            { preserveScroll: true },
-        );
+    const reordered = [...items.value];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(to, 0, moved);
+    items.value = reordered;
+
+    router.put(
+        speciesReorder.url(props.companyId),
+        { ids: items.value.map((species) => species.id) },
+        { preserveScroll: true, preserveState: true },
+    );
+};
+
+// Escape abandons the drag and leaves the list as it was.
+const onDragKeydown = (event) => {
+    if (event.key === 'Escape') {
+        stopDragging();
     }
 };
+
+const onPointerCancel = () => {
+    stopDragging();
+};
+
+/**
+ * Move a species one slot up or down and save, so the list can be ordered
+ * from the keyboard as well as by dragging.
+ */
+const nudgeSpecies = (index, offset) => {
+    const to = index + offset;
+
+    if (to < 0 || to >= items.value.length) {
+        return;
+    }
+
+    const reordered = [...items.value];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(to, 0, moved);
+    items.value = reordered;
+
+    router.put(
+        speciesReorder.url(props.companyId),
+        { ids: items.value.map((species) => species.id) },
+        { preserveScroll: true, preserveState: true },
+    );
+};
+
+/**
+ * How far a row slides while a drag is in progress: every row between the
+ * dragged one and its target shifts one slot to make room.
+ */
+const rowShift = (index) => {
+    if (dragging.value === null) {
+        return 0;
+    }
+
+    const from = dragging.value.startIndex;
+    const to = targetIndex.value;
+
+    if (index === from) {
+        return (to - from) * step;
+    }
+
+    if (from < to && index > from && index <= to) {
+        return -step;
+    }
+
+    if (from > to && index >= to && index < from) {
+        return step;
+    }
+
+    return 0;
+};
+
+/**
+ * The position number a row shows, following it as it slides rather than
+ * waiting for the drop.
+ */
+const rowPosition = (index) => {
+    if (dragging.value === null) {
+        return index + 1;
+    }
+
+    const from = dragging.value.startIndex;
+    const to = targetIndex.value;
+
+    if (index === from) {
+        return to + 1;
+    }
+
+    if (from < to && index > from && index <= to) {
+        return index;
+    }
+
+    if (from > to && index >= to && index < from) {
+        return index + 2;
+    }
+
+    return index + 1;
+};
+
+onBeforeUnmount(stopDragging);
 </script>
 
 <template>
     <section class="space-y-4">
-        <div>
-            <h2 class="text-base font-medium text-foreground">{{ title }}</h2>
-            <p v-if="description" class="text-sm text-muted-foreground">
-                {{ description }}
-            </p>
-        </div>
-
         <form class="flex items-start gap-2" @submit.prevent="addSpecies">
             <div class="max-w-sm flex-1">
                 <Input
@@ -198,26 +311,31 @@ const onHandlePointerUp = () => {
             <li
                 v-for="(species, index) in items"
                 :key="species.id"
-                class="flex items-center gap-2 rounded-lg border border-border bg-card p-2 transition-[opacity,box-shadow]"
-                :class="
+                class="flex items-center gap-2 rounded-lg border border-border bg-card p-2"
+                :class="[
+                    dragging
+                        ? 'transition-transform duration-200 ease-out'
+                        : '',
                     dragging && dragging.id === species.id
-                        ? 'opacity-40'
-                        : 'opacity-100'
-                "
+                        ? 'invisible'
+                        : 'visible',
+                ]"
+                :style="{ transform: `translateY(${rowShift(index)}px)` }"
             >
-                <span
-                    class="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted active:cursor-grabbing"
-                    aria-label="Drag to reorder"
-                    @pointerdown.prevent="onHandlePointerDown($event, species)"
-                    @pointermove="onHandlePointerMove"
-                    @pointerup="onHandlePointerUp"
+                <button
+                    type="button"
+                    class="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
+                    :aria-label="`Reorder ${species.name}. Use the arrow keys to move it.`"
+                    @pointerdown.prevent="onHandlePointerDown($event, index)"
+                    @keydown.up.prevent="nudgeSpecies(index, -1)"
+                    @keydown.down.prevent="nudgeSpecies(index, 1)"
                 >
                     <GripVertical class="size-4" />
-                </span>
+                </button>
                 <span
                     class="w-6 text-center text-sm font-medium text-muted-foreground tabular-nums"
                 >
-                    {{ index + 1 }}
+                    {{ rowPosition(index) }}
                 </span>
                 <Input
                     :default-value="species.name"
@@ -255,7 +373,7 @@ const onHandlePointerUp = () => {
         <Teleport to="body">
             <div
                 v-if="dragging"
-                class="pointer-events-none fixed z-50 flex scale-[1.02] items-center gap-2 rounded-lg border border-primary/40 bg-card p-2 shadow-2xl ring-1 ring-primary/20"
+                class="pointer-events-none fixed z-50 flex items-center gap-2 rounded-lg border border-primary/40 bg-card p-2 shadow-lg ring-1 ring-primary/20"
                 :style="{
                     left: `${pointer.x - grabOffset.x}px`,
                     top: `${pointer.y - grabOffset.y}px`,
@@ -270,10 +388,10 @@ const onHandlePointerUp = () => {
                 <span
                     class="w-6 text-center text-sm font-medium text-muted-foreground tabular-nums"
                 >
-                    {{ draggingIndex + 1 }}
+                    {{ targetIndex + 1 }}
                 </span>
                 <span class="flex-1 truncate px-3 text-sm text-foreground">
-                    {{ dragging.name }}
+                    {{ items[dragging.startIndex]?.name }}
                 </span>
             </div>
         </Teleport>

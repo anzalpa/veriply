@@ -4,17 +4,30 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
+use App\Actions\Invoices\StoreInvoice;
+use App\Actions\Reports\StoreCoreVeneerReport;
+use App\Actions\Reports\StoreDimensionReports;
+use App\Actions\Reports\StoreFaceVeneerReport;
+use App\Actions\Reports\StoreProductionReport;
+use App\Actions\Reports\StoreStaticBendingReport;
 use App\Concerns\ManagesConsignees;
 use App\Enums\SpeciesType;
 use App\Enums\SupplierType;
+use App\Http\Requests\Qc\StoreBookKeepRequest;
+use App\Models\BendingClass;
 use App\Models\Company;
-use App\Models\Consignee;
 use App\Models\Dimension;
+use App\Models\DimensionTolerance;
+use App\Models\License;
 use App\Models\Species;
 use App\Models\Supplier;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 final class BookKeepController
 {
@@ -45,6 +58,27 @@ final class BookKeepController
                 ])
                 ->all(),
             'consignees' => $company === null ? [] : $this->consigneeOptions($company),
+            // The details of the production report that are settled by the
+            // license rather than entered, so the step can show what will
+            // be recorded.
+            'production' => $this->productionDefaults($license),
+            // The class the license is held at, which the static bending
+            // step records its report at unless it is changed there.
+            'licenseBendingClassId' => $license?->bending_class_id,
+            // The pass values of IS 303 Table 4, so the static bending step
+            // can generate figures that clear the class it records.
+            'bendingClasses' => BendingClass::query()
+                ->orderBy('moe_min_average')
+                ->get()
+                ->map(fn (BendingClass $class): array => [
+                    'id' => $class->id,
+                    'name' => $class->name,
+                    'moe_min_average' => (float) $class->moe_min_average,
+                    'moe_min_individual' => (float) $class->moe_min_individual,
+                    'mor_min_average' => (float) $class->mor_min_average,
+                    'mor_min_individual' => (float) $class->mor_min_individual,
+                ])
+                ->all(),
             'dimensions' => Dimension::query()
                 ->orderBy('length_mm')
                 ->orderBy('width_mm')
@@ -58,8 +92,132 @@ final class BookKeepController
                     'thickness_mm' => $dimension->thickness_mm,
                 ])
                 ->all(),
+            // The tolerances of IS 303 Table 3, so the dimension step can
+            // work out the pass range of every size it measures.
+            'dimensionTolerances' => $this->dimensionTolerances($license),
             ...$this->locationOptions(),
         ]);
+    }
+
+    /**
+     * Save a whole book keep entry, confirmed on the preview step: the
+     * invoice and every test report tied to it are written together, so
+     * a rejected step leaves nothing behind.
+     */
+    public function store(
+        StoreBookKeepRequest $request,
+        StoreInvoice $storeInvoice,
+        StoreCoreVeneerReport $storeCoreVeneerReport,
+        StoreFaceVeneerReport $storeFaceVeneerReport,
+        StoreDimensionReports $storeDimensionReports,
+        StoreStaticBendingReport $storeStaticBendingReport,
+        StoreProductionReport $storeProductionReport,
+    ): RedirectResponse {
+        $license = $request->user()?->assignedLicenses()->first();
+
+        abort_if($license === null, 403);
+
+        // Resolved before the transaction: it moves the uploaded PDF, and
+        // reports a rejected upload as a validation error.
+        $path = $this->storeUpload($request);
+
+        DB::transaction(function () use (
+            $request,
+            $license,
+            $path,
+            $storeInvoice,
+            $storeCoreVeneerReport,
+            $storeFaceVeneerReport,
+            $storeDimensionReports,
+            $storeStaticBendingReport,
+            $storeProductionReport,
+        ): void {
+            $invoice = $storeInvoice->handle($license, $request->invoicePayload(), $path);
+
+            $storeCoreVeneerReport->handle($request->coreVeneerPayload($invoice->id));
+            $storeFaceVeneerReport->handle($request->faceVeneerPayload($invoice->id));
+            $storeDimensionReports->handle($request->dimensionPayload($invoice->id));
+            $storeStaticBendingReport->handle(
+                $request->staticBendingPayload($license->id, $invoice->id),
+            );
+            $storeProductionReport->handle($license, $invoice, $request->productionPayload());
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Book keep entry saved.')]);
+
+        return to_route('qc.book-keep.index');
+    }
+
+    /**
+     * The dimension tolerances of the license's standard, flattened for the
+     * dimension step. Empty when the license has no standard, or when the
+     * standard has no tolerance table recorded yet.
+     *
+     * @return list<array{attribute: string, lower: float|null, upper: float, unit: string, min_thickness_mm: float, max_thickness_mm: float|null}>
+     */
+    private function dimensionTolerances(?License $license): array
+    {
+        if ($license?->standard_id === null) {
+            return [];
+        }
+
+        return array_values(DimensionTolerance::query()
+            ->where('standard_id', $license->standard_id)
+            // Seeded in the order the standard prints them, so the payload
+            // reads the same way as the tolerance table.
+            ->orderBy('id')
+            ->get()
+            ->map(fn (DimensionTolerance $tolerance): array => [
+                'attribute' => $tolerance->attribute->value,
+                'lower' => $tolerance->lower_tolerance,
+                'upper' => $tolerance->upper_tolerance,
+                'unit' => $tolerance->unit->value,
+                'min_thickness_mm' => $tolerance->min_thickness_mm,
+                'max_thickness_mm' => $tolerance->max_thickness_mm,
+            ])
+            ->all());
+    }
+
+    /**
+     * Move the PDF the details were read from out of the pending
+     * directory and return where it now lives, or null when the invoice
+     * was entered by hand.
+     */
+    private function storeUpload(StoreBookKeepRequest $request): ?string
+    {
+        $pending = $request->pendingUploadPath();
+
+        if ($pending === null) {
+            return null;
+        }
+
+        $path = 'invoices/'.basename($pending);
+
+        throw_unless(Storage::move($pending, $path), new RuntimeException('The invoice PDF could not be stored.'));
+
+        return $path;
+    }
+
+    /**
+     * The production report details that come from the license: the
+     * control unit the next report will take, and the fixed values it is
+     * recorded with.
+     *
+     * @return array{control_unit: string|null, adhesive_constituent: string, core_species: string, construction: string|null, type_grade: string, formaldehyde_content: string, bending_class_id: int|null, moisture_min: float, moisture_max: float}
+     */
+    private function productionDefaults(?License $license): array
+    {
+        return [
+            'control_unit' => $license?->nextControlUnit(),
+            'adhesive_constituent' => StoreProductionReport::ADHESIVE_CONSTITUENT,
+            'core_species' => StoreProductionReport::CORE_SPECIES,
+            'construction' => $license instanceof License ? StoreProductionReport::constructionFor($license) : null,
+            'type_grade' => StoreProductionReport::TYPE_GRADE,
+            'formaldehyde_content' => StoreProductionReport::FORMALDEHYDE_CONTENT,
+            'bending_class_id' => $license?->bending_class_id,
+            'moisture_min' => StoreProductionReport::MOISTURE_MIN,
+            'moisture_max' => StoreProductionReport::MOISTURE_MAX,
+        ];
     }
 
     /**
@@ -75,28 +233,6 @@ final class BookKeepController
                 ->map(fn (Species $species): array => [
                     'id' => $species->id,
                     'name' => $species->name,
-                ])
-                ->all(),
-        );
-    }
-
-    /**
-     * The consignees selectable on the manual invoice form: the ones of
-     * the company and of its organisation, sorted by name.
-     *
-     * @return list<array{id: int, name: string}>
-     */
-    private function consigneeOptions(Company $company): array
-    {
-        $organisation = $company->organisation()->firstOrFail();
-
-        return array_values(
-            $company->consignees()->get(['id', 'name'])
-                ->concat($organisation->consignees()->get(['id', 'name']))
-                ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-                ->map(fn (Consignee $consignee): array => [
-                    'id' => $consignee->id,
-                    'name' => $consignee->name,
                 ])
                 ->all(),
         );

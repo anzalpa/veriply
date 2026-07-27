@@ -46,7 +46,7 @@ final class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'roles' => $request->user()?->getRoleNames() ?? [],
-                'organisation' => $request->user()?->organisation?->only(['id', 'name']),
+                'organisation' => $request->user()?->organisation?->only(['id', 'name', 'color']),
                 'qcContext' => $this->qualityControllerContext($request->user()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
@@ -67,7 +67,7 @@ final class HandleInertiaRequests extends Middleware
         }
 
         $licenses = $user->assignedLicenses()
-            ->with(['standard:id,code', 'company:id,name'])
+            ->with(['standard:id,code', 'company:id,name,color'])
             ->latest('id')
             ->get();
 
@@ -75,7 +75,7 @@ final class HandleInertiaRequests extends Middleware
 
         foreach ($licenses as $license) {
             if ($license->company !== null) {
-                $companies[$license->company->id] = $license->company->only(['id', 'name']);
+                $companies[$license->company->id] = $license->company->only(['id', 'name', 'color']);
             }
         }
 
@@ -84,7 +84,8 @@ final class HandleInertiaRequests extends Middleware
                 ->map(fn (License $license): array => [
                     'id' => $license->id,
                     'standard' => $license->standard?->code,
-                    'company' => $license->company?->only(['id', 'name']),
+                    'color' => $license->color?->value,
+                    'company' => $license->company?->only(['id', 'name', 'color']),
                 ])
                 ->values()
                 ->all(),

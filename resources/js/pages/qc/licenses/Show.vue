@@ -2,6 +2,7 @@
 import { Head, setLayoutProps } from '@inertiajs/vue3';
 import { Building2 } from '@lucide/vue';
 import CopyButton from '@/components/CopyButton.vue';
+import LetterChip from '@/components/LetterChip.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { show as qcLicenseShow } from '@/routes/qc/licenses';
@@ -21,11 +22,12 @@ const props = defineProps({
 // the switcher lists themselves come from the shared QC context.
 setLayoutProps({
     contextCompany: props.company
-        ? { name: props.company.name, href: null }
+        ? { name: props.company.name, href: null, color: props.company.color }
         : null,
     contextLicense: {
         name: props.license.standard,
         href: qcLicenseShow.url(props.license.id),
+        color: props.license.color,
     },
 });
 
@@ -37,10 +39,15 @@ const formatDate = (date) =>
     <Head :title="`${license.standard} · ${company?.name ?? 'License'}`" />
 
     <div class="space-y-6">
-        <Heading
-            :title="license.standard"
-            :description="license.standard_name"
-        />
+        <Heading :title="license.standard" :description="license.standard_name">
+            <template #prefix>
+                <LetterChip
+                    :name="license.standard"
+                    :color="license.color"
+                    size="md"
+                />
+            </template>
+        </Heading>
 
         <div class="rounded-xl border border-border bg-card p-6">
             <div
@@ -48,7 +55,14 @@ const formatDate = (date) =>
             >
                 <Building2 class="size-4 text-muted-foreground" />
                 <span class="text-sm text-muted-foreground">Company</span>
-                <span class="font-medium text-foreground">
+                <span
+                    class="flex items-center gap-2 font-medium text-foreground"
+                >
+                    <LetterChip
+                        v-if="company"
+                        :name="company.name"
+                        :color="company.color"
+                    />
                     {{ company?.name ?? '—' }}
                 </span>
             </div>

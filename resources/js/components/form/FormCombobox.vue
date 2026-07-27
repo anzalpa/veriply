@@ -117,7 +117,7 @@ const selectedLabel = computed(
                 :tabindex="disabled ? -1 : 0"
                 :class="
                     cn(
-                        'flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors hover:border-ring focus:border-ring focus:ring-[3px] focus:ring-ring/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-ring',
+                        'flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-colors hover:border-ring focus:border-ring focus:ring-[3px] focus:ring-ring/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:border-ring dark:bg-input/30',
                         triggerClass,
                     )
                 "
@@ -149,6 +149,7 @@ const selectedLabel = computed(
                     <Search class="size-4 shrink-0 text-muted-foreground" />
                     <ComboboxInput
                         :placeholder="searchPlaceholder"
+                        :display-value="() => ''"
                         class="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                         @input="searchTerm = $event.target.value"
                     />
