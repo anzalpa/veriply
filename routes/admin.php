@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Admin\OrganisationCompanyController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\OrganisationController;
 use App\Http\Controllers\Admin\OrganisationUserController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\OrganisationCompanyController;
 
 Route::middleware(['auth', 'verified', 'role:admin'])
     ->prefix('admin')

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Http\Controllers\Qc\InvoiceController;
 use App\Models\Consignee;
 use App\Models\Dimension;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Controllers\Qc\InvoiceController;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class StoreInvoiceRequest extends FormRequest
 {

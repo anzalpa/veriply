@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use App\Enums\SupplierType;
+use App\Models\User;
 use App\Models\Company;
-use App\Models\FaceVeneerReport;
 use App\Models\Invoice;
 use App\Models\License;
-use App\Models\Organisation;
 use App\Models\Species;
 use App\Models\Supplier;
-use App\Models\User;
+use App\Enums\SupplierType;
+use App\Models\Organisation;
+use App\Models\FaceVeneerReport;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {

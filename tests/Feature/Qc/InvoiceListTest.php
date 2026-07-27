@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-use App\Models\BendingClass;
 use App\Models\Company;
-use App\Models\Consignee;
-use App\Models\CoreVeneerReport;
-use App\Models\Dimension;
-use App\Models\DimensionReport;
-use App\Models\FaceVeneerReport;
 use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\License;
-use App\Models\Organisation;
-use App\Models\ProductionReport;
 use App\Models\Species;
-use App\Models\StaticBendingReport;
 use App\Models\Supplier;
-use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Models\Consignee;
+use App\Models\Dimension;
+use App\Models\InvoiceItem;
+use App\Models\BendingClass;
+use App\Models\Organisation;
+use App\Models\DimensionReport;
+use App\Models\CoreVeneerReport;
+use App\Models\FaceVeneerReport;
+use App\Models\ProductionReport;
+use App\Models\StaticBendingReport;
 use Inertia\Testing\AssertableInertia;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

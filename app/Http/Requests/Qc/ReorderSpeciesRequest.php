@@ -6,9 +6,9 @@ namespace App\Http\Requests\Qc;
 
 use App\Models\Company;
 use App\Models\Species;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class ReorderSpeciesRequest extends FormRequest
 {

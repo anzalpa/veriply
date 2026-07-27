@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Organisation;
 
 use App\Enums\Role;
-use App\Http\Requests\Admin\StoreOrganisationUserRequest;
-use App\Models\Organisation;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Organisation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\Admin\StoreOrganisationUserRequest;
 
 final class UserController
 {

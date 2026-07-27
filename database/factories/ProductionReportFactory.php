@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Actions\Reports\StoreProductionReport;
-use App\Models\BendingClass;
 use App\Models\Invoice;
 use App\Models\License;
-use App\Models\ProductionReport;
 use App\Models\Species;
+use App\Models\BendingClass;
+use App\Models\ProductionReport;
+use App\Actions\Reports\StoreProductionReport;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

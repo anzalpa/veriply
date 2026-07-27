@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Requests\Qc;
 
 use App\Models\Consignee;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * The filters the invoice list is narrowed by, read from the query string.

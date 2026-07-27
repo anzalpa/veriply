@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Enums\DimensionAttribute;
-use App\Enums\ToleranceUnit;
-use App\Models\DimensionTolerance;
 use App\Models\Standard;
-use Database\Seeders\DimensionToleranceSeeder;
+use App\Enums\ToleranceUnit;
+use App\Enums\DimensionAttribute;
+use App\Models\DimensionTolerance;
 use Database\Seeders\StandardSeeder;
+use Database\Seeders\DimensionToleranceSeeder;
 
 it('seeds the IS 303 tolerance table', function () {
     $this->seed(StandardSeeder::class);

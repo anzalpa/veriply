@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
 use App\Models\Company;
-use App\Models\CoreVeneerReport;
 use App\Models\Invoice;
 use App\Models\License;
-use App\Models\Organisation;
 use App\Models\Species;
-use App\Models\User;
+use App\Models\Organisation;
+use App\Models\CoreVeneerReport;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Settings;
 
 use App\Enums\Scale;
-use App\Models\BendingClass;
-use App\Models\License;
-use App\Models\Standard;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\License;
+use App\Models\Standard;
+use App\Models\BendingClass;
+use Illuminate\Http\Request;
 
 final class GeneralController
 {

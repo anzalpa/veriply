@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\ChipColor;
 use App\Enums\Scale;
+use App\Enums\ChipColor;
 use Database\Factories\LicenseFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable(['company_id', 'qc_user_id', 'standard_id', 'bending_class_id', 'cml_number', 'name', 'color', 'invoice_number_pattern', 'granted_at', 'scale', 'expires_at'])]
 final class License extends Model

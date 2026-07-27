@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
-use App\Http\Requests\ConsigneeRequest;
 use Illuminate\Http\JsonResponse;
+use App\Http\Requests\ConsigneeRequest;
 
 final class BookKeepConsigneeController
 {

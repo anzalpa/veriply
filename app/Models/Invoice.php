@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\InvoiceFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable(['company_id', 'license_id', 'consignee_id', 'date', 'invoice_no', 'quantity', 'square_meter', 'amount', 'tax', 'grand_total', 'path'])]
 final class Invoice extends Model

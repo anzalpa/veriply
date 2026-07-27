@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Enums\SpeciesType;
-use App\Enums\SupplierType;
 use App\Models\Invoice;
 use App\Models\Species;
 use App\Models\Supplier;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\SpeciesType;
+use App\Enums\SupplierType;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class StoreFaceVeneerReportRequest extends FormRequest
 {

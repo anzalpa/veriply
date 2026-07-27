@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Company;
 
-use App\Actions\Suppliers\GetSupplierTableData;
+use Inertia\Inertia;
+use Inertia\Response;
 use App\Models\Company;
 use App\Models\Supplier;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Actions\Suppliers\GetSupplierTableData;
 
 final class SupplierController
 {

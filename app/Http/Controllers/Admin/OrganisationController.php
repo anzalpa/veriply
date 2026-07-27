@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
-use App\Http\Requests\Admin\StoreOrganisationRequest;
-use App\Http\Requests\Admin\UpdateOrganisationRequest;
-use App\Models\Organisation;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Organisation;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\Eloquent\Builder;
+use App\Http\Requests\Admin\StoreOrganisationRequest;
+use App\Http\Requests\Admin\UpdateOrganisationRequest;
 
 final class OrganisationController
 {

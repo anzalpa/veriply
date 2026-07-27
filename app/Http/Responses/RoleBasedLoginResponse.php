@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Enums\Role;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 

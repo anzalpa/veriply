@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Concerns;
 
+use Inertia\Inertia;
+use App\Models\State;
 use App\Models\Company;
-use App\Models\Consignee;
 use App\Models\Country;
 use App\Models\District;
-use App\Models\State;
+use App\Models\Consignee;
 use Illuminate\Database\Eloquent\Collection;
-use Inertia\Inertia;
 
 trait ManagesConsignees
 {

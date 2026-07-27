@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\Role;
-use App\Models\Organisation;
 use App\Models\User;
+use App\Models\Organisation;
 use Illuminate\Database\Seeder;
 
 final class OrganisationAdminSeeder extends Seeder

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Enums\Role;
+use App\Models\User;
 use App\Models\Company;
 use App\Models\Organisation;
-use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class StoreOrganisationUserRequest extends FormRequest
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\State;
 use App\Models\Country;
 use App\Models\District;
-use App\Models\State;
 use Illuminate\Database\Seeder;
 
 final class LocationSeeder extends Seeder

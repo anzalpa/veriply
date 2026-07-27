@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\State;
 use App\Models\Company;
-use App\Models\Consignee;
 use App\Models\Country;
 use App\Models\District;
+use App\Models\Consignee;
 use App\Models\Organisation;
-use App\Models\State;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<Consignee>

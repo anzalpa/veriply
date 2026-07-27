@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Reports\ReportCategoryController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Reports\ReportCategoryController;
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('reports', '/reports/resin');

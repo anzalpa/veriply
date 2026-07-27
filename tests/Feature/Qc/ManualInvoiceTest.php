@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
+use App\Models\State;
 use App\Models\Company;
-use App\Models\Consignee;
 use App\Models\Country;
-use App\Models\Dimension;
-use App\Models\District;
 use App\Models\Invoice;
 use App\Models\License;
+use App\Models\District;
+use App\Models\Consignee;
+use App\Models\Dimension;
 use App\Models\Organisation;
-use App\Models\State;
-use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {

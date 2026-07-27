@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Actions\Fortify\ResetUserPassword;
-use App\Http\Responses\LoginRedirectLogoutResponse;
-use App\Http\Responses\RoleBasedLoginResponse;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Features;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Validation\Rules\Password;
+use App\Actions\Fortify\ResetUserPassword;
+use Illuminate\Support\Facades\RateLimiter;
+use App\Http\Responses\RoleBasedLoginResponse;
+use App\Http\Responses\LoginRedirectLogoutResponse;
 
 final class FortifyServiceProvider extends ServiceProvider
 {

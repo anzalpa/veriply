@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Enums\SpeciesType;
 use App\Models\Company;
 use App\Models\Species;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\SpeciesType;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class SpeciesRequest extends FormRequest
 {

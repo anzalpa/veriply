@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\Role;
+use App\Models\User;
 use App\Models\Company;
 use App\Models\License;
 use App\Models\Organisation;
-use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Spatie\Permission\Models\Permission;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Spatie\Permission\Models\Role as RoleModel;
 
 beforeEach(function () {

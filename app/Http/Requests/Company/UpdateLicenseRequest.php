@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Company;
 
-use App\Concerns\LicenseValidationRules;
 use App\Models\License;
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Concerns\LicenseValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class UpdateLicenseRequest extends FormRequest
 {

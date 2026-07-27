@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Concerns;
 
-use App\Enums\ChipColor;
 use App\Enums\Scale;
 use App\Models\License;
+use App\Enums\ChipColor;
 use App\Models\Standard;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 trait LicenseValidationRules
 {

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Concerns\LicenseValidationRules;
-use App\Models\BendingClass;
 use App\Models\License;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\BendingClass;
 use Illuminate\Validation\Rule;
+use App\Concerns\LicenseValidationRules;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class UpdateLicenseRequest extends FormRequest
 {

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
-use App\Concerns\ManagesConsignees;
-use App\Http\Requests\ConsigneeRequest;
-use App\Models\Company;
-use App\Models\Consignee;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Company;
+use App\Models\Consignee;
+use App\Concerns\ManagesConsignees;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\ConsigneeRequest;
 
 final class ConsigneeController
 {

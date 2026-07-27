@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use RuntimeException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rules\File;
-use RuntimeException;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class ParseInvoiceRequest extends FormRequest
 {

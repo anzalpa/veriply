@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
-use App\Actions\Suppliers\CreateSupplier;
-use App\Actions\Suppliers\DeleteSupplier;
-use App\Actions\Suppliers\GetSupplierFormData;
-use App\Actions\Suppliers\GetSupplierTableData;
-use App\Actions\Suppliers\UpdateSupplier;
-use App\Enums\SupplierType;
-use App\Http\Requests\SupplierRequest;
-use App\Models\Company;
-use App\Models\Supplier;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Company;
+use App\Models\Supplier;
+use App\Enums\SupplierType;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\SupplierRequest;
+use App\Actions\Suppliers\CreateSupplier;
+use App\Actions\Suppliers\DeleteSupplier;
+use App\Actions\Suppliers\UpdateSupplier;
+use App\Actions\Suppliers\GetSupplierFormData;
+use App\Actions\Suppliers\GetSupplierTableData;
 
 final class SupplierController
 {

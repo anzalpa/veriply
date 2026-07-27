@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Invoices;
 
-use App\Models\BendingClass;
-use App\Models\Consignee;
-use App\Models\Dimension;
-use App\Models\DimensionReport;
 use App\Models\Invoice;
-use App\Models\InvoiceItem;
 use App\Models\Species;
 use App\Models\Supplier;
+use App\Models\Consignee;
+use App\Models\Dimension;
+use App\Models\InvoiceItem;
+use App\Models\BendingClass;
+use App\Models\DimensionReport;
 
 /**
  * A saved invoice and its reports, shaped the way the book keep preview

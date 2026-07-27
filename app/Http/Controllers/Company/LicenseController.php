@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Company;
 
-use App\Concerns\BuildsLicenseRoomContext;
-use App\Concerns\SyncsLicenseBrands;
 use App\Enums\Scale;
-use App\Http\Requests\Company\StoreLicenseRequest;
-use App\Http\Requests\Company\UpdateLicenseRequest;
+use Inertia\Inertia;
+use Inertia\Response;
 use App\Models\Company;
 use App\Models\License;
 use App\Models\Standard;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\RedirectResponse;
+use App\Concerns\SyncsLicenseBrands;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
+use App\Concerns\BuildsLicenseRoomContext;
+use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Company\StoreLicenseRequest;
+use App\Http\Requests\Company\UpdateLicenseRequest;
 
 final class LicenseController
 {

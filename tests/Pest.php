@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use App\Enums\Role;
-use App\Models\Organisation;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
+use App\Models\User;
+use App\Models\Organisation;
+use Illuminate\Testing\TestResponse;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\Role;
-use App\Models\BendingClass;
+use App\Models\User;
 use App\Models\Company;
 use App\Models\License;
 use App\Models\Standard;
-use App\Models\User;
+use App\Models\BendingClass;
 use Illuminate\Database\Seeder;
 
 final class LicenseSeeder extends Seeder

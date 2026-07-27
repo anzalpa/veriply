@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Qc\InvoiceController;
-use App\Models\BendingClass;
 use App\Models\Company;
-use App\Models\Consignee;
-use App\Models\CoreVeneerReport;
-use App\Models\Dimension;
-use App\Models\DimensionReport;
-use App\Models\FaceVeneerReport;
 use App\Models\Invoice;
 use App\Models\License;
-use App\Models\Organisation;
-use App\Models\ProductionReport;
 use App\Models\Standard;
+use App\Models\Consignee;
+use App\Models\Dimension;
+use App\Models\BendingClass;
+use App\Models\Organisation;
+use App\Models\DimensionReport;
+use App\Models\CoreVeneerReport;
+use App\Models\FaceVeneerReport;
+use App\Models\ProductionReport;
 use App\Models\StaticBendingReport;
+use Database\Seeders\StandardSeeder;
+use Inertia\Testing\AssertableInertia;
+use Illuminate\Support\Facades\Storage;
 use Database\Seeders\BendingClassSeeder;
+use App\Http\Controllers\Qc\InvoiceController;
 use Database\Seeders\DimensionToleranceSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\StandardSeeder;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

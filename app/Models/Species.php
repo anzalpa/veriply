@@ -6,10 +6,10 @@ namespace App\Models;
 
 use App\Enums\SpeciesType;
 use Database\Factories\SpeciesFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable(['company_id', 'name', 'type', 'position'])]
 final class Species extends Model

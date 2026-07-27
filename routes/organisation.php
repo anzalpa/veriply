@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Organisation\UserController;
 use App\Http\Controllers\Organisation\CompanyController;
-use App\Http\Controllers\Organisation\ConsigneeController;
 use App\Http\Controllers\Organisation\SettingsController;
 use App\Http\Controllers\Organisation\SupplierController;
-use App\Http\Controllers\Organisation\UserController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Organisation\ConsigneeController;
 
 Route::middleware(['auth', 'verified', 'role:organisation-admin'])
     ->prefix('organisation')

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Company;
 
-use App\Concerns\ManagesConsignees;
-use App\Models\Company;
-use App\Models\Consignee;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Company;
+use App\Models\Consignee;
+use App\Concerns\ManagesConsignees;
+use Illuminate\Support\Facades\Gate;
 
 final class ConsigneeController
 {

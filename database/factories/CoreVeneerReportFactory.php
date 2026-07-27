@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\CoreVeneerReport;
 use App\Models\Invoice;
+use App\Models\CoreVeneerReport;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

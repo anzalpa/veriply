@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Actions\Invoices;
 
+use Throwable;
+use Smalot\PdfParser\Parser;
+use Illuminate\Support\Carbon;
 use App\Exceptions\InvoiceParseException;
 use Carbon\Exceptions\InvalidFormatException;
-use Illuminate\Support\Carbon;
-use Smalot\PdfParser\Parser;
-use Throwable;
 
 /**
  * Extracts the invoice details from the first page (the "Tax Invoice,

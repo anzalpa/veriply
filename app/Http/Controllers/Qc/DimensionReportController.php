@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
+use Illuminate\Http\JsonResponse;
 use App\Actions\Reports\StoreDimensionReports;
 use App\Http\Requests\Qc\StoreDimensionReportRequest;
-use Illuminate\Http\JsonResponse;
 
 final class DimensionReportController
 {

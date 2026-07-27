@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Invoice;
 use App\Models\Dimension;
 use App\Models\DimensionReport;
-use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

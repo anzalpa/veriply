@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Actions\Suppliers;
 
 use App\Models\Company;
-use App\Models\Organisation;
 use App\Models\Supplier;
+use App\Models\Organisation;
 
 final class CreateSupplier
 {

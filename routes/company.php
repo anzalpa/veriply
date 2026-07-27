@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Company\ConsigneeController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Company\LicenseController;
-use App\Http\Controllers\Company\LicenseReportController;
 use App\Http\Controllers\Company\SettingsController;
 use App\Http\Controllers\Company\SupplierController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Company\ConsigneeController;
+use App\Http\Controllers\Company\LicenseReportController;
 
 Route::middleware(['auth', 'verified', 'role:organisation-admin'])
     ->prefix('company/{company}')

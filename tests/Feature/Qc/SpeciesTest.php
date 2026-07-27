@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Enums\SpeciesType;
+use App\Models\User;
 use App\Models\Company;
 use App\Models\License;
-use App\Models\Organisation;
 use App\Models\Species;
-use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Enums\SpeciesType;
+use App\Models\Organisation;
 use Inertia\Testing\AssertableInertia;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

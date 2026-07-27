@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\SupplierType;
 use App\Models\Company;
-use App\Models\Organisation;
 use App\Models\Supplier;
-use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Enums\SupplierType;
+use App\Models\Organisation;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<Supplier>

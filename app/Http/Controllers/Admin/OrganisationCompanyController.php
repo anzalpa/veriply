@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Requests\Admin\StoreCompanyRequest;
-use App\Models\Company;
-use App\Models\Organisation;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Company;
+use App\Models\Organisation;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\Admin\StoreCompanyRequest;
 
 final class OrganisationCompanyController
 {

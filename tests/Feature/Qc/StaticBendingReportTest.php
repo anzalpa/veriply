@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Models\BendingClass;
 use App\Models\Company;
 use App\Models\License;
+use App\Models\BendingClass;
 use App\Models\Organisation;
 use App\Models\StaticBendingReport;
+use Inertia\Testing\AssertableInertia;
 use Database\Seeders\BendingClassSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

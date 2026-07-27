@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Company;
 
 use App\Concerns\LicenseValidationRules;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class StoreLicenseRequest extends FormRequest
 {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Actions\Invoices;
 
+use App\Models\State;
 use App\Models\Company;
 use App\Models\Consignee;
 use App\Models\Dimension;
-use App\Models\State;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

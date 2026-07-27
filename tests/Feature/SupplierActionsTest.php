@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Tests\TestCase;
+use App\Models\Company;
+use App\Models\Supplier;
+use App\Enums\SupplierType;
+use App\Models\Organisation;
 use App\Actions\Suppliers\CreateSupplier;
 use App\Actions\Suppliers\UpdateSupplier;
-use App\Enums\SupplierType;
-use App\Models\Company;
-use App\Models\Organisation;
-use App\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
 final class SupplierActionsTest extends TestCase
 {

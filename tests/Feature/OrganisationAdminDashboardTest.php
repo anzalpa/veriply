@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Models\Organisation;
 use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Models\Organisation;
 use Inertia\Testing\AssertableInertia;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

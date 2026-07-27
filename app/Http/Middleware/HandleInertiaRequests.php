@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
-use App\Models\License;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Models\License;
 use Inertia\Middleware;
+use Illuminate\Http\Request;
 
 final class HandleInertiaRequests extends Middleware
 {

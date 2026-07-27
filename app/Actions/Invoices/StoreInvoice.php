@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Invoices;
 
-use App\Models\Consignee;
 use App\Models\Invoice;
 use App\Models\License;
+use App\Models\Consignee;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

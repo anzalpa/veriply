@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\DimensionAttribute;
-use App\Enums\ToleranceUnit;
-use App\Models\DimensionTolerance;
 use App\Models\Standard;
+use App\Enums\ToleranceUnit;
+use App\Enums\DimensionAttribute;
+use App\Models\DimensionTolerance;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

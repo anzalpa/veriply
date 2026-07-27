@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Models\Company;
 use App\Models\Organisation;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Inertia\Testing\AssertableInertia;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

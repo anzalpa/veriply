@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Models\Dimension;
 use App\Models\Invoice;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Dimension;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 final class StoreDimensionReportRequest extends FormRequest
 {

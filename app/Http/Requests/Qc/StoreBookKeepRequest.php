@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Qc;
 
-use App\Enums\SpeciesType;
-use App\Enums\SupplierType;
-use App\Http\Controllers\Qc\InvoiceController;
-use App\Models\BendingClass;
-use App\Models\Consignee;
-use App\Models\Dimension;
 use App\Models\Species;
 use App\Models\Supplier;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Consignee;
+use App\Models\Dimension;
+use App\Enums\SpeciesType;
+use App\Enums\SupplierType;
+use App\Models\BendingClass;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Controllers\Qc\InvoiceController;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * The whole book keep entry, confirmed on the preview step: the invoice

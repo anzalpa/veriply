@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Enums\DimensionAttribute;
-use App\Enums\ToleranceUnit;
-use App\Models\DimensionTolerance;
 use App\Models\Standard;
+use App\Enums\ToleranceUnit;
 use Illuminate\Database\Seeder;
+use App\Enums\DimensionAttribute;
+use App\Models\DimensionTolerance;
 
 final class DimensionToleranceSeeder extends Seeder
 {

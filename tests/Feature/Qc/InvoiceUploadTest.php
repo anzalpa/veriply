@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Qc\InvoiceController;
+use App\Models\User;
+use App\Models\State;
 use App\Models\Company;
-use App\Models\Consignee;
-use App\Models\Dimension;
 use App\Models\Invoice;
 use App\Models\License;
+use App\Models\Consignee;
+use App\Models\Dimension;
 use App\Models\Organisation;
-use App\Models\State;
-use App\Models\User;
-use Database\Seeders\LocationSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\UploadedFile;
+use Database\Seeders\LocationSeeder;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\Qc\InvoiceController;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

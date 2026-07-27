@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use App\Enums\ChipColor;
 use App\Enums\Scale;
-use App\Models\BendingClass;
 use App\Models\Company;
 use App\Models\License;
-use App\Models\Organisation;
+use App\Enums\ChipColor;
 use App\Models\Standard;
-use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Models\BendingClass;
+use App\Models\Organisation;
 use Database\Seeders\StandardSeeder;
 use Inertia\Testing\AssertableInertia;
+use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);

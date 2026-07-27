@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
+use Illuminate\Http\JsonResponse;
 use App\Actions\Reports\StoreCoreVeneerReport;
 use App\Http\Requests\Qc\StoreCoreVeneerReportRequest;
-use Illuminate\Http\JsonResponse;
 
 final class CoreVeneerReportController
 {

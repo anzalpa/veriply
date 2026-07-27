@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Qc\BookKeepConsigneeController;
-use App\Http\Controllers\Qc\BookKeepController;
-use App\Http\Controllers\Qc\ConsigneeController;
-use App\Http\Controllers\Qc\CoreVeneerReportController;
-use App\Http\Controllers\Qc\DimensionReportController;
-use App\Http\Controllers\Qc\FaceVeneerReportController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Qc\InvoiceController;
 use App\Http\Controllers\Qc\LicenseController;
 use App\Http\Controllers\Qc\SpeciesController;
-use App\Http\Controllers\Qc\StaticBendingReportController;
+use App\Http\Controllers\Qc\BookKeepController;
 use App\Http\Controllers\Qc\SupplierController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Qc\ConsigneeController;
+use App\Http\Controllers\Qc\DimensionReportController;
+use App\Http\Controllers\Qc\CoreVeneerReportController;
+use App\Http\Controllers\Qc\FaceVeneerReportController;
+use App\Http\Controllers\Qc\BookKeepConsigneeController;
+use App\Http\Controllers\Qc\StaticBendingReportController;
 
 Route::middleware(['auth', 'verified', 'role:quality-controller'])
     ->prefix('qc')

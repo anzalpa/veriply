@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
 use App\Models\Company;
-use App\Models\Dimension;
-use App\Models\DimensionReport;
 use App\Models\Invoice;
 use App\Models\License;
+use App\Models\Dimension;
 use App\Models\Organisation;
-use App\Models\User;
+use App\Models\DimensionReport;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
 beforeEach(function () {

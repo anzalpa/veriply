@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\State;
 use App\Models\Country;
 use App\Models\District;
-use App\Models\State;
 use Database\Seeders\LocationSeeder;
 
 it('seeds India with its states and districts', function () {

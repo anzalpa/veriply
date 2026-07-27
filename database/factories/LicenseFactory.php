@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Enums\Scale;
+use App\Models\User;
 use App\Models\Brand;
 use App\Models\Company;
 use App\Models\License;
 use App\Models\Standard;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

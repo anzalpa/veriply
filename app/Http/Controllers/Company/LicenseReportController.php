@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Company;
 
-use App\Concerns\BuildsLicenseRoomContext;
+use Inertia\Inertia;
+use Inertia\Response;
 use App\Models\Company;
 use App\Models\License;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Concerns\BuildsLicenseRoomContext;
 
 final class LicenseReportController
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\SpeciesType;
 use App\Models\Company;
 use App\Models\Species;
+use App\Enums\SpeciesType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

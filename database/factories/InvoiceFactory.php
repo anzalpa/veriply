@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\Company;
-use App\Models\Consignee;
 use App\Models\Invoice;
 use App\Models\License;
+use App\Models\Consignee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

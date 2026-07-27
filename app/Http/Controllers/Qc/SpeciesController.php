@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Qc;
 
-use App\Enums\SpeciesType;
-use App\Http\Requests\Qc\ReorderSpeciesRequest;
-use App\Http\Requests\Qc\SpeciesRequest;
+use Inertia\Inertia;
+use Inertia\Response;
 use App\Models\Company;
 use App\Models\Species;
-use Illuminate\Http\RedirectResponse;
+use App\Enums\SpeciesType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\Qc\SpeciesRequest;
+use App\Http\Requests\Qc\ReorderSpeciesRequest;
 
 final class SpeciesController
 {
